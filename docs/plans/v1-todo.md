@@ -180,7 +180,7 @@ Collected 2026-11-13 from the old `todo.md` and the S3 device check.
 - [ ] Settings: `needsS3Secret()` reads the KeyStore on every recomposition (each poll); measure,
   and cache it in `LiveSyncActions` if Settings stutters
 - [x] Tasks: set details from the start, with icons as in Google Tasks (`d7432eb`)
-- [x] Tasks: round checkboxes (filled when done), a completion animation (an animated strike-through and fade, then the move to done) and more padding
+- [x] Tasks: round checkboxes (filled when done), a completion animation (an animated strike-through and fade, then the move to done) and more padding (`e2d6758`)
 - [x] Tasks: collapse done tasks
 - [x] Tasks: sync with a pull-down gesture
 - [x] Tasks: scroll to the top after adding a task
