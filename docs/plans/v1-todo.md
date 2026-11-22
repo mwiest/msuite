@@ -154,7 +154,7 @@ closes. Each problem slice removes its line from `roadmap.md` → Known problems
 
 Collected 2026-11-13 from the old `todo.md` and the S3 device check.
 
-- [x] General: color scheme from the icon
+- [x] General: color scheme from the icon (`46b7170`)
 - [ ] General: an adaptive-colors setting
 - [x] General: fix the app icon's margins; white on a teal background
 - [x] General: make the app name just "ToDo"
