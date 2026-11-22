@@ -44,6 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewTaskSheet(
+    initiallyStarred: Boolean,
     onSave: (title: String, notes: String, due: LocalDate?, starred: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -51,7 +52,7 @@ fun NewTaskSheet(
     var notes by rememberSaveable { mutableStateOf("") }
     var showNotes by rememberSaveable { mutableStateOf(false) }
     var dueIso by rememberSaveable { mutableStateOf<String?>(null) }
-    var starred by rememberSaveable { mutableStateOf(false) }
+    var starred by rememberSaveable { mutableStateOf(initiallyStarred) }
     var picking by rememberSaveable { mutableStateOf(false) }
     val due = dueIso?.let(LocalDate::parse)
     val titleFocus = remember { FocusRequester() }
@@ -132,5 +133,5 @@ private fun DetailIcons(
     } else {
         DueDateChip(due, onPick = onPickDate, onClear = onClearDate)
     }
-    StarButton(starred, onStar)
+    StarButton(starred, onStar = onStar)
 }

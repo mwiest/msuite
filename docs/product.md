@@ -9,9 +9,11 @@ self-hosted relay or an S3-compatible bucket, exports
 an encrypted whole-state snapshot file, pairs a second device by QR, and shows or restores the group
 key as 24 recovery words.** On first
 start it
-creates "My Tasks" (in the device language). The lists are tabs at the top, and the app reopens on
-the list last shown. The selected list shows its open tasks, newest first, then its done tasks
-under a "Done (n)" header that collapses them, the latest done first, grayed out and struck through. An open task has a circle to tick it: the circle fills, the title is struck through, the row pales, and then it moves down to the done ones, which show a check mark instead. Each task has a star, and its notes' first line and due date
+creates "My Tasks" (in the device language). The lists are tabs at the top, after a small square star tab at the very left, and the app reopens on
+the tab last shown. The star tab is no list but all starred tasks: the open ones list by list in tab order,
+each list's in its own order, then the done ones; it can't be reordered, and its add button adds a starred task to
+"My Tasks". The selected list shows its open tasks, newest first, then its done tasks
+under a "Done (n)" header that collapses them, the latest done first, grayed out and struck through. An open task has a circle to tick it: the circle fills, the title is struck through, the row pales, and then it moves down to the done ones, which show a check mark instead. Each task has a star (an empty one paler), and its notes' first line and due date
 below the title. The add button opens a sheet to type a new task's title, with icons below it to add details, a due date or a star before saving; the list scrolls to the new task. Tapping a task opens its
 editor in a sheet: title, notes, star, a due date picked from a calendar (display only, no reminder),
 mark done or not done, and delete in the overflow menu. Title and notes are saved when you leave the

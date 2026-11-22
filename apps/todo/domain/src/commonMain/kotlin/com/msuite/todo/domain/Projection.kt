@@ -38,6 +38,15 @@ data class Task(
 class TodoState(val lists: List<TodoList>, private val tasksByList: Map<Uuid, List<Task>>) {
     fun tasks(listId: Uuid): List<Task> = tasksByList[listId].orEmpty()
 
+    /**
+     * The starred tasks of all lists (decision 0091): open ones list by list in tab order, each list's by position,
+     * then done ones, the latest done first.
+     */
+    fun starred(): List<Task> {
+        val (open, done) = lists.flatMap { tasks(it.id) }.filter { it.starred }.partition { !it.done }
+        return open + done.sortedWith(compareByDescending<Task> { it.doneAt }.thenBy { it.id })
+    }
+
     /** The list [id] if it's live, else the first list, e.g. after the selected one was deleted elsewhere. */
     fun selected(id: Uuid?): TodoList? = lists.firstOrNull { it.id == id } ?: lists.firstOrNull()
 }

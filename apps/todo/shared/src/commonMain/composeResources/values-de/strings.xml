@@ -3,6 +3,8 @@
     <string name="app_title">Aufgaben</string>
     <string name="no_lists">Keine Listen</string>
     <string name="no_tasks">Noch keine Aufgaben</string>
+    <string name="starred_view">Markiert</string>
+    <string name="no_starred">Keine markierten Aufgaben</string>
     <string name="new_task">Neue Aufgabe</string>
     <string name="task_title">Titel</string>
     <string name="save">Speichern</string>

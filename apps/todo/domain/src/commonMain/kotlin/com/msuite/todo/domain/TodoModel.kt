@@ -10,6 +10,9 @@ import kotlin.uuid.Uuid
 object TodoIds {
     /** The default list, created on first run on every device. */
     val MY_TASKS: Uuid = Uuid.parse("fe8696e3-4e7f-4d53-a464-6d0da4f50a4f")
+
+    /** Names the starred view where a list ID is expected, e.g. the last open tab; never a record (decision 0091). */
+    val STARRED_VIEW: Uuid = Uuid.parse("5a7d0c2e-2b1f-4f3a-9c6e-8e1d4b7a3f10")
 }
 
 /** Values of `CoreFields.TYPE`. */

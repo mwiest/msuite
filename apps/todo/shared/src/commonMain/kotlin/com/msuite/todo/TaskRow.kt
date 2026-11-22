@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 internal const val COMPLETE_MILLIS = 450
 private const val DONE_ALPHA = 0.5f
 private const val STRIKE_WIDTH = 1.5f
+private const val UNSTARRED_ALPHA = 0.8f
 
 /**
  * An open task shows a circle; ticking it fills the circle, strikes the title through and pales the row, while
@@ -89,7 +90,7 @@ internal fun TaskRow(
             }
             task.due?.let { Text(dueDateText(it), style = MaterialTheme.typography.labelMedium) }
         }
-        StarButton(task.starred, onStar)
+        StarButton(task.starred, UNSTARRED_ALPHA, onStar)
     }
 }
 

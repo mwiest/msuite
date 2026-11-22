@@ -61,6 +61,20 @@ class ProjectionTest : StringSpec({
         projectTodos(emptyList()).selected(id(1)) shouldBe null
     }
 
+    "the starred view has open starred tasks by list order then position, then done ones by completion" {
+        val star = TodoFields.STARRED to Value.Bool(true)
+        val state = projectTodos(
+            list(id(1), "Work", "b") + list(id(2), "Home", "a") + list(id(3), "Old", "c", deleted) +
+                task(id(10), id(1), "work 2", "b", star) +
+                task(id(11), id(1), "work 1", "a", star) +
+                task(id(12), id(1), "work plain", "0") +
+                task(id(13), id(2), "home", "z", star) +
+                task(id(14), id(2), "home done early", "a", star, TodoFields.DONE_AT to Value.Int64(1)) +
+                task(id(15), id(1), "work done late", "a", star, TodoFields.DONE_AT to Value.Int64(2)) +
+                task(id(16), id(3), "in a deleted list", "a", star),
+        )
+        state.starred().map { it.id } shouldContainExactly listOf(id(13), id(11), id(10), id(15), id(14))
+    }
     "a list and its task read back typed, absent fields as defaults" {
         val state = projectTodos(
             list(id(1), "Home", "a") +

@@ -27,6 +27,11 @@ class TodoSettingsTest : StringSpec({
         TodoSettings(MapSettings("lastList" to "not a uuid")).lastList.value shouldBe null
     }
 
+    "the starred view is kept as the last open one" {
+        val stored = MapSettings()
+        TodoSettings(stored).setLastList(TodoIds.STARRED_VIEW)
+        TodoSettings(stored).lastList.value shouldBe TodoIds.STARRED_VIEW
+    }
     "done tasks show until collapsed, and the choice is kept" {
         val stored = MapSettings()
         TodoSettings(stored).doneCollapsed.value shouldBe false

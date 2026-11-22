@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -138,7 +139,7 @@ fun dueDateText(date: LocalDate): String {
 }
 
 @Composable
-fun StarButton(starred: Boolean, onStar: (Boolean) -> Unit) {
+fun StarButton(starred: Boolean, unstarredAlpha: Float = 1f, onStar: (Boolean) -> Unit) {
     IconButton(onClick = { onStar(!starred) }) {
         if (starred) {
             Icon(
@@ -147,7 +148,11 @@ fun StarButton(starred: Boolean, onStar: (Boolean) -> Unit) {
                 tint = MaterialTheme.colorScheme.primary,
             )
         } else {
-            Icon(painterResource(Res.drawable.ic_star_border), stringResource(Res.string.star))
+            Icon(
+                painterResource(Res.drawable.ic_star_border),
+                stringResource(Res.string.star),
+                Modifier.alpha(unstarredAlpha),
+            )
         }
     }
 }
