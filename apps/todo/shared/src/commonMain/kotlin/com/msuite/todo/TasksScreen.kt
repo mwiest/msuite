@@ -122,9 +122,9 @@ fun TasksScreen(app: TodoContainer, onSettings: () -> Unit) {
 
     if (adding && selected != null) {
         NewTaskSheet(
-            onSave = { title ->
+            onSave = { title, notes, due, starred ->
                 adding = false
-                if (title.isNotBlank()) scope.launch { reveal.value = app.tasks.create(selected.id, title.trim()) }
+                scope.launch { reveal.value = app.tasks.create(selected.id, title, notes, due, starred) }
             },
             onDismiss = { adding = false },
         )
@@ -293,32 +293,6 @@ private fun TaskRow(
         }
         StarButton(task.starred, onStar)
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun NewTaskSheet(onSave: (String) -> Unit, onDismiss: () -> Unit) {
-    var title by rememberSaveable { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Row(
-            Modifier.fillMaxWidth().padding(16.dp).imePadding(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                modifier = Modifier.weight(1f).focusRequester(focus),
-                label = { Text(stringResource(Res.string.task_title)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { onSave(title) }),
-            )
-            TextButton(onClick = { onSave(title) }) { Text(stringResource(Res.string.save)) }
-        }
-    }
-    LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
 private const val DONE_ALPHA = 0.5f

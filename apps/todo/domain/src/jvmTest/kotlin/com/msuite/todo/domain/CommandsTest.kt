@@ -118,6 +118,19 @@ class CommandsTest : StringSpec({
         }
     }
 
+    "a new task can carry its details, in the same write" {
+        val todo = Todo()
+        val list = todo.lists.create("L")
+        val id = todo.tasks.create(list, "t", notes = "n", due = LocalDate(2026, 11, 22), starred = true)
+        todo.state().tasks(list).single().run {
+            notes shouldBe "n"
+            due shouldBe LocalDate(2026, 11, 22)
+            starred shouldBe true
+            done shouldBe false
+        }
+        todo.replica.cells(id).map { it.stamp }.distinct().size shouldBe 1
+    }
+
     "a task can't be created in a list that isn't live" {
         val todo = Todo()
         val list = todo.lists.create("L")

@@ -166,7 +166,7 @@ private fun DeleteMenu(onDelete: () -> Unit) {
 }
 
 @Composable
-private fun DueDateChip(due: LocalDate?, onPick: () -> Unit, onClear: () -> Unit) {
+internal fun DueDateChip(due: LocalDate?, onPick: () -> Unit, onClear: () -> Unit) {
     AssistChip(
         onClick = onPick,
         modifier = Modifier.padding(horizontal = 8.dp),
@@ -188,7 +188,7 @@ private fun DueDateChip(due: LocalDate?, onPick: () -> Unit, onClear: () -> Unit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DueDatePicker(due: LocalDate?, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
+internal fun DueDatePicker(due: LocalDate?, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
     val state = rememberDatePickerState(initialSelectedDateMillis = due?.toPickerMillis())
     DatePickerDialog(
         onDismissRequest = onDismiss,
@@ -204,7 +204,7 @@ private fun DueDatePicker(due: LocalDate?, onDismiss: () -> Unit, onPick: (Local
 }
 
 @Composable
-private fun transparentFieldColors() = TextFieldDefaults.colors(
+internal fun transparentFieldColors() = TextFieldDefaults.colors(
     focusedContainerColor = Color.Transparent,
     unfocusedContainerColor = Color.Transparent,
     focusedIndicatorColor = Color.Transparent,

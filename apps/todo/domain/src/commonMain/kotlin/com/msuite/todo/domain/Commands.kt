@@ -66,20 +66,27 @@ class TaskCommands(
     private val newId: () -> Uuid = Uuid::random,
     private val clock: Clock = Clock.System,
 ) {
-    /** Creates a task at the top of the live list [listId]. */
-    suspend fun create(listId: Uuid, title: String): Uuid {
+    /** Creates a task at the top of the live list [listId]; details left at their defaults aren't written. */
+    suspend fun create(
+        listId: Uuid,
+        title: String,
+        notes: String = "",
+        due: LocalDate? = null,
+        starred: Boolean = false,
+    ): Uuid {
         val state = projectTodos(replica.cells())
         require(state.lists.any { it.id == listId }) { "list $listId isn't live" }
         val position = positionAt(state.tasks(listId).map { it.position }, 0, random)
-        return newId().also {
-            replica.write(
-                it,
-                CoreFields.TYPE to Value.Int64(TodoTypes.TASK),
-                TodoFields.LIST to Value.Ref(listId),
-                TodoFields.TITLE to Value.Text(title),
-                TodoFields.POSITION to Value.Text(position),
-            )
+        val fields = buildList {
+            add(CoreFields.TYPE to Value.Int64(TodoTypes.TASK))
+            add(TodoFields.LIST to Value.Ref(listId))
+            add(TodoFields.TITLE to Value.Text(title))
+            add(TodoFields.POSITION to Value.Text(position))
+            if (notes.isNotEmpty()) add(TodoFields.NOTES to Value.Text(notes))
+            due?.let { add(TodoFields.DUE to Value.Date(it)) }
+            if (starred) add(TodoFields.STARRED to Value.Bool(true))
         }
+        return newId().also { replica.write(it, fields) }
     }
 
     suspend fun setTitle(id: Uuid, title: String) = replica.edit(
