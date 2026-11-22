@@ -178,7 +178,7 @@ Collected 2026-11-13 from the old `todo.md` and the S3 device check.
   time, formatted for the language
 - [ ] Settings: `needsS3Secret()` reads the KeyStore on every recomposition (each poll); measure,
   and cache it in `LiveSyncActions` if Settings stutters
-- [x] Tasks: set details from the start, with icons as in Google Tasks
+- [x] Tasks: set details from the start, with icons as in Google Tasks (`d7432eb`)
 - [ ] Tasks: round checkboxes (filled when done), a completion animation (ripple) and more padding
 - [x] Tasks: collapse done tasks
 - [x] Tasks: sync with a pull-down gesture
