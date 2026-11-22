@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The logo artboard of mocks/todo.svg (512 units) on the visible 72dp of the 108dp canvas, so the whole
-     mark stays in the 66dp safe zone. The SVG's rotated shapes are baked into plain coordinates. -->
+<!-- The logo artboard of mocks/todo.svg (its view box, 512 units) on the visible 72dp of the 108dp canvas, so the
+     whole mark stays in the 66dp safe zone. The SVG's rotated shape is baked into plain coordinates. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -12,16 +12,13 @@
         android:translateX="18"
         android:translateY="17.902">
         <path
-            android:fillColor="#3D7B8F"
-            android:pathData="M157.19,342.031 L193.11,384.701 L372.756,171.359 L336.826,128.699 Z" />
-        <path
-            android:fillColor="#4B798D"
-            android:pathData="M121.256,214.045 L85.316,256.715 L157.176,342.045 L193.116,299.375 Z" />
+            android:fillColor="#3D7A8F"
+            android:pathData="M127.998,342.027 L170.664,384.693 L362.661,192.696 L319.995,150.03 L170.664,299.361 L106.665,235.362 L63.999,278.028 Z" />
         <path
             android:fillColor="#474747"
-            android:pathData="M193.11,384.701 L247.02,384.701 L426.656,171.379 L390.726,128.699 L336.826,128.699 L372.756,171.359 Z" />
+            android:pathData="M170.664,384.689 L255.996,384.693 L447.993,192.696 L405.327,150.03 L319.995,150.03 L362.661,192.696 Z" />
         <path
             android:fillColor="#474747"
-            android:pathData="M175.17,214.041 L121.28,214.051 L193.13,299.371 L219.85,267.631 Z" />
+            android:pathData="M213.33,235.362 L106.665,235.362 L170.664,299.361 L224.394,245.973 Z" />
     </group>
 </vector>

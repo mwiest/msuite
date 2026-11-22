@@ -12,9 +12,6 @@
         android:translateY="17.902">
         <path
             android:fillColor="#FF000000"
-            android:pathData="M157.19,342.031 L193.11,384.701 L372.756,171.359 L336.826,128.699 Z" />
-        <path
-            android:fillColor="#FF000000"
-            android:pathData="M121.256,214.045 L85.316,256.715 L157.176,342.045 L193.116,299.375 Z" />
+            android:pathData="M127.998,342.027 L170.664,384.693 L362.661,192.696 L319.995,150.03 L170.664,299.361 L106.665,235.362 L63.999,278.028 Z" />
     </group>
 </vector>
