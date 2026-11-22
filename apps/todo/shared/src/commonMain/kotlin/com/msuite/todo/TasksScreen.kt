@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -43,12 +42,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.msuite.todo.domain.LiveSyncActions
@@ -72,6 +69,7 @@ import com.msuite.todo.resources.save
 import com.msuite.todo.resources.settings
 import com.msuite.todo.resources.show_done
 import com.msuite.todo.resources.task_title
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -164,7 +162,13 @@ private fun Tasks(tasks: List<Task>, app: TodoContainer, reveal: MutableState<Uu
                 task,
                 handle,
                 onOpen = { onOpen(task.id) },
-                onDone = { scope.launch { app.tasks.setDone(task.id, it) } },
+                onDone = { done ->
+                    scope.launch {
+                        // The row plays its completion first; here, so leaving the screen doesn't drop the write.
+                        if (done) delay(COMPLETE_MILLIS.toLong())
+                        app.tasks.setDone(task.id, done)
+                    }
+                },
                 onStar = { scope.launch { app.tasks.setStarred(task.id, it) } },
             )
         }
@@ -214,16 +218,18 @@ private fun TaskList(
             }
         }
         if (done.isNotEmpty()) {
-            item(key = DONE_HEADER) { DoneHeader(done.size, collapsed) { settings.setDoneCollapsed(!collapsed) } }
+            item(key = DONE_HEADER) {
+                DoneHeader(done.size, collapsed, Modifier.animateItem()) { settings.setDoneCollapsed(!collapsed) }
+            }
         }
-        if (!collapsed) items(done, key = { it.id.toString() }) { task -> row(task, Modifier.alpha(DONE_ALPHA)) }
+        if (!collapsed) items(done, key = { it.id.toString() }) { task -> row(task, Modifier.animateItem()) }
     }
 }
 
 @Composable
-private fun DoneHeader(count: Int, collapsed: Boolean, onToggle: () -> Unit) {
+private fun DoneHeader(count: Int, collapsed: Boolean, modifier: Modifier, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(
+        modifier.fillMaxWidth().clickable(
             role = Role.Button,
             onClick = onToggle,
         ).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -262,40 +268,6 @@ private fun ListTabs(lists: List<TodoList>, selected: TodoList?, onSelect: (Todo
     }
 }
 
-@Composable
-private fun TaskRow(
-    task: Task,
-    handle: Modifier,
-    onOpen: () -> Unit,
-    onDone: (Boolean) -> Unit,
-    onStar: (Boolean) -> Unit,
-) {
-    Row(
-        handle.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = task.done, onCheckedChange = onDone)
-        Column(Modifier.weight(1f)) {
-            Text(
-                task.title,
-                style = MaterialTheme.typography.bodyLarge,
-                textDecoration = if (task.done) TextDecoration.LineThrough else null,
-            )
-            if (task.notes.isNotBlank()) {
-                Text(
-                    task.notes,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            task.due?.let { Text(dueDateText(it), style = MaterialTheme.typography.labelMedium) }
-        }
-        StarButton(task.starred, onStar)
-    }
-}
-
-private const val DONE_ALPHA = 0.5f
 private const val DONE_HEADER = "done-header"
 
 /** Pulling down syncs now, while a sync method is chosen; otherwise [content] alone. */
