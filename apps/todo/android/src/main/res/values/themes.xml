@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Only the window before Compose draws; matches the system theme to avoid a flash. -->
-    <style name="Theme.Todo" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Only the window before Compose draws, following the system theme. The background repeats
+         MsuiteTheme's surface (core/design Theme.kt) so nothing changes colour when the app appears;
+         Android 12+ uses it for the splash screen too. -->
+    <style name="Theme.Todo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F9F9F9</item>
+    </style>
 </resources>

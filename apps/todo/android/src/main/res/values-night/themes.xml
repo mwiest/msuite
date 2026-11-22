@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Todo" parent="android:Theme.Material.NoActionBar" />
+    <!-- MsuiteTheme's dark surface; see values/themes.xml. -->
+    <style name="Theme.Todo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#141414</item>
+    </style>
 </resources>
