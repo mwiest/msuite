@@ -79,11 +79,14 @@ fun TaskEditorSheet(task: Task, app: TodoContainer, scope: CoroutineScope, onClo
         if (notes != task.notes) scope.launch { app.tasks.setNotes(task.id, notes) }
     }
 
-    ModalBottomSheet(onDismissRequest = {
-        saveText()
-        onClose()
-    }) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 16.dp).imePadding()) {
+    ModalBottomSheet(
+        onDismissRequest = {
+            saveText()
+            onClose()
+        },
+        dragHandle = null,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = 8.dp, bottom = 16.dp).imePadding()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextField(
                     value = title,
