@@ -5,6 +5,8 @@ Upcoming work, one line each. Work with a plan links to it; the rest gets a plan
 ## In progress
 
 - v1, a ToDo app that validates the sync layer: [`plans/v1-todo.md`](plans/v1-todo.md)
+- Settings a non-techie understands, a password-protected backup, then onboarding:
+  [`plans/settings.md`](plans/settings.md)
 
 ## Planned
 

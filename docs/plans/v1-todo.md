@@ -155,19 +155,10 @@ closes. Each problem slice removes its line from `roadmap.md` → Known problems
 Collected 2026-11-13 from the old `todo.md` and the S3 device check.
 
 - [x] General: color scheme from the icon (`46b7170`)
-- [ ] General: an adaptive-colors setting
 - [x] General: fix the app icon's margins; white on a teal background
 - [x] General: make the app name just "ToDo"
-- [ ] Pairing: give an "account" (the group key) a name that paired devices show, so the user
-  recognises it
-- [ ] Settings: a design screen with an icon and a popup for the choice (like Voclet)
-- [ ] Settings: move "Sync" (export/import) into an item with an icon in a "Backup & Recovery"
-  section
-- [ ] Settings: move the recovery key into "Account backup & recovery" in that section
-- [ ] Settings: rename the "Pairing" section to "Connected devices", with a screen whose accordion
-  shows either "Share this device" (a blank QR code and a warning before revealing it) or "Connect
-  to other device" (a scan button); both explained
-- [ ] Settings: move About into its own screen, like Voclet
+- Moved to [`settings.md`](settings.md) on 2026-11-25: adaptive colors, the design screen, backup
+  and recovery, "Connected devices" (now Identity), its name, About on its own screen.
 - [x] Settings: switching the sync method doesn't lose the other methods' settings (today Off
   clears the S3 fields); each type remembers its last destination, the S3 secret stays wrapped
   (decision 0090, `2e984fe`)

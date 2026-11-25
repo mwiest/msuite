@@ -1,0 +1,118 @@
+# Plan: Settings that a non-techie understands, then onboarding
+
+Status: **not started.** Started 2026-11-25.
+
+## Goal
+
+Settings becomes a short, grouped list where every item has an icon, a one-line summary of its
+state, and leads to its own screen or popup. The user meets three ideas only: an **identity** that
+linked devices share, **sync** between them, and **backup** to get the tasks back after losing a
+phone. Backup is one password-protected file, not two separate secrets. A first-run onboarding then
+creates or restores the identity deliberately instead of silently.
+
+## Decisions
+
+- The group root and its name are called **Identity** in the UI (German: Identität), since one
+  identity will later open every app of the suite. Devices are **linked**: "Link a device" shows
+  the code, "Link to an identity" scans it (German: "Gerät verknüpfen", "Mit einer Identität
+  verknüpfen"). Signal and WhatsApp taught "linked devices"; "join" reads awkwardly.
+- An identity's name describes a person or household ("Marc", "Family"), not the app. Onboarding
+  prefills nothing and shows a placeholder.
+- No list of linked devices for now: without a server we can't know them. Each device syncing its
+  own name would add it later.
+- Backup is one file holding the encrypted tasks and the root wrapped under a password the user
+  picks. Restoring needs the file and the password; the recovery words stay as an advanced way
+  back. Gets a decision record in slice 4, after checking cryptography-kotlin's PBKDF2.
+- Appearance gets its own Design screen (theme, colors from wallpaper), not a popup on the main
+  list.
+- Data first: the "Identity & data" group comes above Design and About.
+- No backup prompt in onboarding (an empty app has nothing to back up); a dismissible card in the
+  task list and a hint on the Backup row once tasks exist and neither backup nor sync does.
+
+## Concept
+
+Main screen:
+
+```
+←  Settings
+
+IDENTITY & DATA
+ [fingerprint] Identity            Marc · linked devices share your tasks
+ [cloud]       Sync                Dropbox folder · synced 5 min ago  (or: Off, only this device)
+ [shield]      Backup & restore    Last backup 3 days ago  (or: No backup yet)
+
+APP
+ [palette]     Design              System default
+ [info]        About ToDo          Version 1.0
+```
+
+- **Identity:** the name, editable. An accordion with **Link a device** (a hidden QR and a
+  warning before revealing it: the code carries the root and the sync settings, an S3 secret
+  included) and **Link this device to another identity** (a scan button; the confirm says this
+  device's tasks move into that identity and are shared with its devices). At the bottom: "No other
+  device at hand? Restore from a backup →".
+- **Sync:** a status card (last sync, Sync now), then the method in plain words: Off (only this
+  device); Shared folder (Syncthing, Dropbox, Nextcloud…); Your own relay server; Cloud storage
+  bucket (S3: R2, B2, AWS…). The chosen method's form below, today's `SyncBackendSection` moved.
+- **Backup & restore:** **Save backup** (picks a place, asks for a password) and **Restore from a
+  backup** (file and password; merges with this device's tasks). Below, a section **Recovery
+  words**: show them (with a warning) or restore from them. When sync is on, a line says the tasks
+  are also copied there automatically.
+- **Design:** theme (System, Light, Dark) and colors from wallpaper (Android 12+).
+- **About:** today's About section on its own screen, like Voclet.
+
+Onboarding, on a first start without a root:
+
+```
+Welcome to ToDo
+Your tasks stay on your device. No account needed.
+
+  [ Create a new identity ]      → name it → done
+  [ I already have an identity ] → ┬ Scan the code of a linked device
+                                   └ Restore from a backup file (file + password)
+                                     (link: "Use recovery words instead")
+```
+
+## Slices
+
+1. [ ] **Main list and About.** The grouped list with icons and summaries; About moves to its own
+   screen; Sync, pairing and recovery keep today's content, each on its own screen. Check: the
+   summaries come from tested functions in `apps/todo/domain` where they hold logic (the sync
+   summary); an emulator check of every route, English and German. After it lands: `<commit>`.
+2. [ ] **Design screen.** Theme moves there; a "Colors from wallpaper" setting (dynamic color on
+   Android 12+, hidden below). Test: the setting persists. After it lands: `<commit>`.
+3. [ ] **Sync screen.** The status card on top and the methods in plain words. Text and layout;
+   the logic is tested already. After it lands: `<commit>`.
+4. [ ] **Password-protected backup.** The file format (the snapshot as today, plus the root
+   wrapped by a key from PBKDF2-SHA-256 over the password, version in the header), save and
+   restore, the Backup & restore screen with the recovery words inside. Decision record first.
+   Tests: round trip, a wrong password, a tampered file, an old export still imports. After it
+   lands: `<commit>`.
+5. [ ] **Identity screen and name.** The name as a synced field (rename reaches every linked
+   device) and in the QR (the confirm asks "Link to *Marc*?"); the accordion; wording changes from
+   "pair/group" to "link/identity" everywhere. Decision record for the name. Tests in
+   `apps/todo/domain`. After it lands: `<commit>`.
+6. [ ] **Onboarding.** The root is created by "Create a new identity", not on first use; linking
+   or restoring before any local data exists. Tests for the start-up decision (no root →
+   onboarding). After it lands: `<commit>`.
+
+Taken over from `v1-todo.md` → Open items (removed there): the design screen, Sync into Backup &
+Recovery, the recovery key into it, "Connected devices" (now Identity), About on its own screen,
+the identity's name. The adaptive-colors setting is slice 2.
+
+## Open questions
+
+- PBKDF2 iteration count and the minimum password length: settle in slice 4's record (OWASP
+  suggests 600 000 for PBKDF2-SHA-256; measure on a low-end device).
+- The backup card in the task list: when it shows, and whether dismissing it is forever. Decide in
+  slice 4.
+- Automatic backups (replace the file daily) would need the password stored, wrapped under the
+  KeyStore. After v1, if at all.
+
+## How to verify
+
+On a fresh install: create an identity and name it, add tasks, save a backup with a password to
+Google Drive through the picker. Wipe the app, onboard with "I already have an identity", restore
+from the file and password: every task is back. Link a second device by QR from the Identity
+screen; it shows the identity's name, and a rename crosses. Every settings screen works in English
+and German.
