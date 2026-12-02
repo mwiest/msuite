@@ -39,6 +39,21 @@ private data object PairingRoute
 @Serializable
 private data object RecoveryRoute
 
+@Serializable
+private data object SyncRoute
+
+@Serializable
+private data object BackupRoute
+
+@Serializable
+private data object DesignRoute
+
+@Serializable
+private data object AboutRoute
+
+/** The screens the settings list and its sub-screens open. */
+enum class SettingsDestination { Identity, Sync, Backup, Recovery, Design, About }
+
 /**
  * The whole ToDo UI over [container]; [version] is shown in About, [shell] is the platform half.
  * Platform shells (apps/todo/android) only host it.
@@ -65,16 +80,25 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
             Box(Modifier.fillMaxSize()) {
                 NavHost(nav, startDestination = TasksRoute) {
                     composable<TasksRoute> { TasksScreen(container) { nav.navigate(SettingsRoute) } }
-                    composable<SettingsRoute> {
-                        SettingsScreen(container, version, { nav.popBackStack() }) {
-                            nav.navigate(
-                                when (it) {
-                                    SettingsDestination.Pairing -> PairingRoute
-                                    SettingsDestination.Recovery -> RecoveryRoute
-                                },
-                            )
-                        }
+                    val open = { destination: SettingsDestination ->
+                        nav.navigate(
+                            when (destination) {
+                                SettingsDestination.Identity -> PairingRoute
+                                SettingsDestination.Sync -> SyncRoute
+                                SettingsDestination.Backup -> BackupRoute
+                                SettingsDestination.Recovery -> RecoveryRoute
+                                SettingsDestination.Design -> DesignRoute
+                                SettingsDestination.About -> AboutRoute
+                            },
+                        )
                     }
+                    composable<SettingsRoute> { SettingsScreen(container, version, { nav.popBackStack() }, open) }
+                    composable<SyncRoute> { SyncScreen(container) { nav.popBackStack() } }
+                    composable<BackupRoute> {
+                        BackupScreen(container.sync, { nav.popBackStack() }) { open(SettingsDestination.Recovery) }
+                    }
+                    composable<DesignRoute> { DesignScreen(container.settings) { nav.popBackStack() } }
+                    composable<AboutRoute> { AboutScreen(version) { nav.popBackStack() } }
                     composable<PairingRoute> {
                         PairingScreen(container.pairing, shell.qr, onBack = { nav.popBackStack() }) { message ->
                             nav.popBackStack()

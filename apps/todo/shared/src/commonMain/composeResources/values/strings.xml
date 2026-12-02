@@ -65,7 +65,7 @@
     <string name="folder_sync_failing">Can't reach the folder. Retrying every 10 seconds; your changes are kept on this device.</string>
     <string name="sync_backend">Sync method</string>
     <string name="sync_backend_none">Off</string>
-    <string name="sync_backend_none_hint">Changes stay on this device. Use Export to move them to another device.</string>
+    <string name="sync_backend_none_hint">Changes stay on this device. To move them to another device, export them under Backup &amp; restore.</string>
     <string name="sync_backend_folder">Folder</string>
     <string name="sync_backend_relay">Relay</string>
     <string name="sync_backend_relay_hint">Sync through a relay you run yourself. It stores only encrypted data.</string>
@@ -99,9 +99,7 @@
     <string name="sync_unknown_key">That file was encrypted with a key this device doesn't have.</string>
     <string name="sync_failed">That file could not be read.</string>
     <string name="sync_write_failed">The file could not be written.</string>
-    <string name="pairing">Pairing</string>
     <string name="pairing_hint">Show a code on this device and scan it with the other one. Both devices then share the same key, and their tasks are shared too.</string>
-    <string name="pair_a_device">Pair a device</string>
     <string name="pair_devices">Pair devices</string>
     <string name="pair_show">Show the code</string>
     <string name="pair_show_hint">Scan this code with the other device's camera. Anyone who photographs it has the key.</string>
@@ -124,7 +122,6 @@
     <string name="pair_unsupported">That code is from a newer app version. Update this app first.</string>
     <string name="pair_unreadable">That code is not a pairing code.</string>
     <string name="recovery">Recovery key</string>
-    <string name="recovery_hint">Show this device's 24 words to write them down, or restore the group key from words on a fresh install.</string>
     <string name="recovery_manage">Show or restore</string>
     <string name="recovery_words_hint">These 24 words restore the group key on a device without a camera. Anyone who has them has the key.</string>
     <string name="show_words">Show the words</string>
@@ -136,9 +133,7 @@
     <string name="restore_confirm_title">Restore this group?</string>
     <string name="restore_done">Restored. This device and the group's other devices now share one key.</string>
     <string name="restore_unreadable">Those words don't form a recovery key. Check the spelling and the order.</string>
-    <string name="about">About</string>
     <string name="app_name">ToDo</string>
-    <string name="version">Version</string>
     <string name="author">Author</string>
     <string name="license">License</string>
     <string name="license_name">GNU GPL v3 or later</string>
@@ -177,4 +172,24 @@
     <string name="done_header">Done (%1$d)</string>
     <string name="show_done">Show done tasks</string>
     <string name="hide_done">Hide done tasks</string>
+    <string name="settings_group_data">Identity &amp; data</string>
+    <string name="settings_group_app">App</string>
+    <string name="identity">Identity</string>
+    <string name="identity_summary">Linked devices share your tasks</string>
+    <string name="sync_summary_off">Off, only this device</string>
+    <string name="sync_summary">%1$s · %2$s</string>
+    <string name="sync_state_attention">needs attention</string>
+    <string name="sync_state_not_yet">not synced yet</string>
+    <string name="sync_ago_just_now">synced just now</string>
+    <string name="sync_ago_minutes">synced %1$d min ago</string>
+    <string name="sync_ago_hours">synced %1$d h ago</string>
+    <plurals name="sync_ago_days">
+        <item quantity="one">synced %1$d day ago</item>
+        <item quantity="other">synced %1$d days ago</item>
+    </plurals>
+    <string name="backup">Backup &amp; restore</string>
+    <string name="backup_summary">Save your tasks to a file</string>
+    <string name="design">Design</string>
+    <string name="about_app">About ToDo</string>
+    <string name="about_summary">Version %1$s</string>
 </resources>

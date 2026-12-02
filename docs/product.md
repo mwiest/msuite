@@ -19,23 +19,27 @@ editor in a sheet: title, notes, star, a due date picked from a calendar (displa
 mark done or not done, and delete in the overflow menu. Title and notes are saved when you leave the
 field or close the sheet. A long press drags an open task to a new place. With a sync method chosen, pulling the list down syncs now. The "+" tab creates a list;
 the top bar's menu renames the selected list, moves it left or right, or deletes it after confirming
-how many tasks go with it ("My Tasks" can't be deleted). The gear opens the settings: the theme
-(system default, light or dark), a Sync method chooser (off, a synced folder, a self-hosted relay,
+how many tasks go with it ("My Tasks" can't be deleted). The gear opens the settings: a list in two groups, Identity & data
+(Identity, Sync, Backup & restore) and App (Design, About ToDo), where each row has an icon and a
+line on its state (the sync line names the method and says when it last synced, that it has not
+synced yet, or that it needs attention; Design names the theme; About the version) and opens its
+own screen. Identity shows this device's QR code or scans another's with the camera (joining asks
+first and says the device's tasks will be shared; a join or switch that worked returns and says so
+in a snackbar). Sync has the method chooser (off, a synced folder, a self-hosted relay,
 or S3 storage) that picks the folder, takes the relay's https address, or takes a bucket's endpoint,
 region, bucket name, optional folder and access key pair (the secret is never shown again: the form
 says it is stored on the device and offers Change to replace it; Connect first checks that it can read, write and
 delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once), shows the group ID an operator's allowlist needs, and reports the last sync (local date and time, on the device's 12- or 24-hour clock)
 or why it is failing (folder, relay or bucket unreachable, key refused, registration refused,
 namespace full, access key rejected or not allowed, no such bucket, wrong region, device clock
-off, or a bucket secret this device no longer has), with sync on demand, a Sync
-section that exports the device's whole state to an
+off, or a bucket secret this device no longer has), with sync on demand. Backup & restore exports
+the device's whole state to an
 encrypted file or merges one in (the file is ciphertext under the group's root, so it imports on
-another device once the two are paired), a Pairing section that shows this device's QR code or scans
-another's with the camera (joining asks first and says the device's tasks will be shared; a join or
-switch that worked returns to Settings and says so in a snackbar), a
-Recovery section that shows this device's 24 words, copies them as a sensitive clipboard entry that
-clears after 60 seconds, or restores the key from typed words (after the same confirmation), and an
-About section with the version, author, licence (GPL v3 or later), a link to the source code and the
+another device once the two are paired), and opens the Recovery key screen, which shows this
+device's 24 words, copies them as a sensitive clipboard entry that
+clears after 60 seconds, or restores the key from typed words (after the same confirmation). Design
+picks the theme (system default, light or dark). About ToDo shows the version, author, licence
+(GPL v3 or later), a link to the source code and the
 open-source libraries used. Everything is kept on the device; Android backup is off. Its intended
 features are in [`plans/v1-todo.md`](plans/v1-todo.md).
 

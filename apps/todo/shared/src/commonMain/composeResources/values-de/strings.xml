@@ -65,7 +65,7 @@
     <string name="folder_sync_failing">Ordner nicht erreichbar. Neuer Versuch alle 10 Sekunden; Änderungen bleiben auf diesem Gerät erhalten.</string>
     <string name="sync_backend">Synchronisierungsart</string>
     <string name="sync_backend_none">Aus</string>
-    <string name="sync_backend_none_hint">Änderungen bleiben auf diesem Gerät. Mit „Exportieren“ bringst du sie auf ein anderes Gerät.</string>
+    <string name="sync_backend_none_hint">Änderungen bleiben auf diesem Gerät. Unter „Sichern &amp; wiederherstellen“ exportierst du sie für ein anderes Gerät.</string>
     <string name="sync_backend_folder">Ordner</string>
     <string name="sync_backend_relay">Relay</string>
     <string name="sync_backend_relay_hint">Synchronisiere über ein selbst betriebenes Relay. Es speichert nur verschlüsselte Daten.</string>
@@ -99,9 +99,7 @@
     <string name="sync_unknown_key">Die Datei wurde mit einem Schlüssel verschlüsselt, den dieses Gerät nicht hat.</string>
     <string name="sync_failed">Die Datei konnte nicht gelesen werden.</string>
     <string name="sync_write_failed">Die Datei konnte nicht geschrieben werden.</string>
-    <string name="pairing">Kopplung</string>
     <string name="pairing_hint">Zeige einen Code auf diesem Gerät an und scanne ihn mit dem anderen Gerät. Danach teilen beide Geräte denselben Schlüssel und auch ihre Aufgaben.</string>
-    <string name="pair_a_device">Gerät koppeln</string>
     <string name="pair_devices">Geräte koppeln</string>
     <string name="pair_show">Code anzeigen</string>
     <string name="pair_show_hint">Scanne diesen Code mit der Kamera des anderen Geräts. Wer ihn fotografiert, hat den Schlüssel.</string>
@@ -124,7 +122,6 @@
     <string name="pair_unsupported">Der Code stammt aus einer neueren App-Version. Aktualisiere zuerst diese App.</string>
     <string name="pair_unreadable">Der Code ist kein Kopplungscode.</string>
     <string name="recovery">Wiederherstellungsschlüssel</string>
-    <string name="recovery_hint">Zeige die 24 Wörter dieses Geräts an, um sie aufzuschreiben, oder stelle auf einer Neuinstallation den Gruppenschlüssel aus Wörtern wieder her.</string>
     <string name="recovery_manage">Anzeigen oder wiederherstellen</string>
     <string name="recovery_words_hint">Diese 24 Wörter stellen den Gruppenschlüssel auf einem Gerät ohne Kamera wieder her. Wer sie hat, hat den Schlüssel.</string>
     <string name="show_words">Wörter anzeigen</string>
@@ -136,9 +133,7 @@
     <string name="restore_confirm_title">Diese Gruppe wiederherstellen?</string>
     <string name="restore_done">Wiederhergestellt. Dieses Gerät und die anderen Geräte der Gruppe teilen nun einen Schlüssel.</string>
     <string name="restore_unreadable">Diese Wörter ergeben keinen Wiederherstellungsschlüssel. Prüfe Schreibweise und Reihenfolge.</string>
-    <string name="about">Über</string>
     <string name="app_name">ToDo</string>
-    <string name="version">Version</string>
     <string name="author">Autor</string>
     <string name="license">Lizenz</string>
     <string name="license_name">GNU GPL v3 oder neuer</string>
@@ -177,4 +172,24 @@
     <string name="done_header">Erledigt (%1$d)</string>
     <string name="show_done">Erledigte Aufgaben einblenden</string>
     <string name="hide_done">Erledigte Aufgaben ausblenden</string>
+    <string name="settings_group_data">Identität &amp; Daten</string>
+    <string name="settings_group_app">App</string>
+    <string name="identity">Identität</string>
+    <string name="identity_summary">Verknüpfte Geräte teilen deine Aufgaben</string>
+    <string name="sync_summary_off">Aus, nur dieses Gerät</string>
+    <string name="sync_summary">%1$s · %2$s</string>
+    <string name="sync_state_attention">bitte prüfen</string>
+    <string name="sync_state_not_yet">noch nicht synchronisiert</string>
+    <string name="sync_ago_just_now">gerade synchronisiert</string>
+    <string name="sync_ago_minutes">vor %1$d Min. synchronisiert</string>
+    <string name="sync_ago_hours">vor %1$d Std. synchronisiert</string>
+    <plurals name="sync_ago_days">
+        <item quantity="one">vor %1$d Tag synchronisiert</item>
+        <item quantity="other">vor %1$d Tagen synchronisiert</item>
+    </plurals>
+    <string name="backup">Sichern &amp; wiederherstellen</string>
+    <string name="backup_summary">Sichere deine Aufgaben in einer Datei</string>
+    <string name="design">Design</string>
+    <string name="about_app">Über ToDo</string>
+    <string name="about_summary">Version %1$s</string>
 </resources>
