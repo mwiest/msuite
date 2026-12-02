@@ -80,7 +80,7 @@ Your tasks stay on your device. No account needed.
 1. [x] **Main list and About.** The grouped list with icons and summaries; About moves to its own
    screen; Sync, pairing and recovery keep today's content, each on its own screen. Check: the
    summaries come from tested functions in `apps/todo/domain` where they hold logic (the sync
-   summary); an emulator check of every route, English and German. After it lands: `<commit>`.
+   summary); an emulator check of every route, English and German. After it landed: `76a1da6`.
 2. [ ] **Design screen.** The theme is there already (slice 1); a "Colors from wallpaper" setting (dynamic color on
    Android 12+, hidden below). Test: the setting persists. After it lands: `<commit>`.
 3. [ ] **Sync screen.** The status card on top and the methods in plain words. Text and layout;
