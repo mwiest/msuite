@@ -84,7 +84,7 @@ Your tasks stay on your device. No account needed.
    summaries come from tested functions in `apps/todo/domain` where they hold logic (the sync
    summary); an emulator check of every route, English and German. After it landed: `76a1da6`.
 2. [x] **Design screen.** The theme is there already (slice 1); a "Dynamic colors" setting (the wallpaper's colors on
-   Android 12+, hidden below). Test: the setting persists. After it lands: `<commit>`.
+   Android 12+, hidden below). Test: the setting persists. After it landed: `9760c93`.
 3. [ ] **Sync screen.** The status card on top and the methods in plain words. Text and layout;
    the logic is tested already. After it lands: `<commit>`.
 4. [ ] **Password-protected backup.** The file format (the snapshot as today, plus the root
