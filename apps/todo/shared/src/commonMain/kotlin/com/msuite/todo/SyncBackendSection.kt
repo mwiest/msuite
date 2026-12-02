@@ -10,6 +10,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -64,11 +65,15 @@ import com.msuite.todo.resources.s3_unreachable
 import com.msuite.todo.resources.s3_wrong_region
 import com.msuite.todo.resources.sync_backend
 import com.msuite.todo.resources.sync_backend_folder
+import com.msuite.todo.resources.sync_backend_folder_desc
 import com.msuite.todo.resources.sync_backend_none
+import com.msuite.todo.resources.sync_backend_none_desc
 import com.msuite.todo.resources.sync_backend_none_hint
 import com.msuite.todo.resources.sync_backend_relay
+import com.msuite.todo.resources.sync_backend_relay_desc
 import com.msuite.todo.resources.sync_backend_relay_hint
 import com.msuite.todo.resources.sync_backend_s3
+import com.msuite.todo.resources.sync_backend_s3_desc
 import com.msuite.todo.resources.sync_confirm_empty
 import com.msuite.todo.resources.sync_last_sync
 import com.msuite.todo.resources.sync_never_synced
@@ -78,9 +83,10 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The live-sync backend chooser (plan v1 step 9): off, a synced folder, a self-hosted relay, or an
- * S3 bucket. A relay or bucket is only accepted over https unless this is a debug build; the group
- * ID is shown for the operator's allowlist.
+ * The live-sync screen's content: a status card for the active backend (last sync, problems, Sync
+ * now), then the chooser (plan v1 step 9): off, a synced folder, a self-hosted relay, or an S3
+ * bucket, with the chosen one's form. A relay or bucket is only accepted over https unless this is
+ * a debug build; the group ID is shown for the operator's allowlist.
  */
 @Suppress("LongMethod") // One screen section; the parts below are already split out.
 @Composable
@@ -96,7 +102,21 @@ fun SyncBackendSection(live: LiveSyncActions) {
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val groupId by produceState<String?>(initialValue = null, key1 = live) { value = live.groupId() }
+    val syncNow: () -> Unit = {
+        scope.launch {
+            busy = true
+            live.syncNow()
+            busy = false
+        }
+    }
 
+    StatusCard(
+        backend = backend,
+        status = status,
+        canSync = !busy && (backend !is SyncBackend.S3 || live.hasS3Secret()),
+        onSync = syncNow,
+        onConfirmEmpty = { scope.launch { live.confirmEmpty() } },
+    )
     Text(
         stringResource(Res.string.sync_backend),
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -127,31 +147,15 @@ fun SyncBackendSection(live: LiveSyncActions) {
 
     Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
         when (val selected = choice) {
-            SyncBackend.None -> Text(
-                stringResource(Res.string.sync_backend_none_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            SyncBackend.None -> Unit
 
-            is SyncBackend.Folder -> FolderDetails(
-                folder = selected,
-                busy = busy,
-                onPick = { showPickDialog = true },
-                onSync = {
-                    scope.launch {
-                        busy = true
-                        live.syncNow()
-                        busy = false
-                    }
-                },
-            )
+            is SyncBackend.Folder -> FolderDetails(folder = selected, busy = busy) { showPickDialog = true }
 
             is SyncBackend.Relay -> RelayDetails(
                 url = relayUrl,
                 error = relayError,
                 groupId = groupId,
                 busy = busy,
-                active = backend is SyncBackend.Relay,
                 onUrlChange = {
                     relayUrl = it
                     relayError = null
@@ -164,13 +168,6 @@ fun SyncBackendSection(live: LiveSyncActions) {
                         } finally {
                             busy = false
                         }
-                    }
-                },
-                onSync = {
-                    scope.launch {
-                        busy = true
-                        live.syncNow()
-                        busy = false
                     }
                 },
             )
@@ -192,8 +189,6 @@ fun SyncBackendSection(live: LiveSyncActions) {
                 },
             )
         }
-
-        if (choice == backend) SyncStatusLines(status, choice) { scope.launch { live.confirmEmpty() } }
     }
 
     if (showPickDialog) {
@@ -224,15 +219,30 @@ private fun BackendChooser(
     onS3: () -> Unit,
 ) {
     Column(Modifier.padding(horizontal = 16.dp).selectableGroup()) {
-        BackendOption(Res.string.sync_backend_none, choice is SyncBackend.None, onNone)
-        BackendOption(Res.string.sync_backend_folder, choice is SyncBackend.Folder, onFolder)
-        BackendOption(Res.string.sync_backend_relay, choice is SyncBackend.Relay, onRelay)
-        BackendOption(Res.string.sync_backend_s3, choice is SyncBackend.S3, onS3)
+        BackendOption(
+            Res.string.sync_backend_none,
+            Res.string.sync_backend_none_desc,
+            choice is SyncBackend.None,
+            onNone,
+        )
+        BackendOption(
+            Res.string.sync_backend_folder,
+            Res.string.sync_backend_folder_desc,
+            choice is SyncBackend.Folder,
+            onFolder,
+        )
+        BackendOption(
+            Res.string.sync_backend_relay,
+            Res.string.sync_backend_relay_desc,
+            choice is SyncBackend.Relay,
+            onRelay,
+        )
+        BackendOption(Res.string.sync_backend_s3, Res.string.sync_backend_s3_desc, choice is SyncBackend.S3, onS3)
     }
 }
 
 @Composable
-private fun BackendOption(label: StringResource, selected: Boolean, onSelect: () -> Unit) {
+private fun BackendOption(label: StringResource, description: StringResource, selected: Boolean, onSelect: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -241,12 +251,19 @@ private fun BackendOption(label: StringResource, selected: Boolean, onSelect: ()
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(stringResource(label), Modifier.padding(start = 8.dp))
+        Column(Modifier.padding(start = 8.dp)) {
+            Text(stringResource(label))
+            Text(
+                stringResource(description),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
 @Composable
-private fun FolderDetails(folder: SyncBackend.Folder, busy: Boolean, onPick: () -> Unit, onSync: () -> Unit) {
+private fun FolderDetails(folder: SyncBackend.Folder, busy: Boolean, onPick: () -> Unit) {
     Text(stringResource(Res.string.folder_sync_configured), style = MaterialTheme.typography.bodyMedium)
     if (folder.uri.isNotEmpty()) {
         Text(
@@ -256,15 +273,8 @@ private fun FolderDetails(folder: SyncBackend.Folder, busy: Boolean, onPick: () 
             modifier = Modifier.padding(bottom = 8.dp),
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(enabled = !busy, onClick = onPick) {
-            Text(stringResource(Res.string.folder_pick))
-        }
-        if (folder.uri.isNotEmpty()) {
-            Button(enabled = !busy, onClick = onSync) {
-                Text(stringResource(Res.string.sync_now))
-            }
-        }
+    Button(enabled = !busy, onClick = onPick) {
+        Text(stringResource(Res.string.folder_pick))
     }
 }
 
@@ -275,10 +285,8 @@ private fun RelayDetails(
     error: RelaySetupError?,
     groupId: String?,
     busy: Boolean,
-    active: Boolean,
     onUrlChange: (String) -> Unit,
     onConnect: () -> Unit,
-    onSync: () -> Unit,
 ) {
     Text(
         stringResource(Res.string.sync_backend_relay_hint),
@@ -307,15 +315,8 @@ private fun RelayDetails(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Button(enabled = !busy, onClick = onConnect) {
-            Text(stringResource(Res.string.relay_save))
-        }
-        if (active) {
-            TextButton(enabled = !busy, onClick = onSync) {
-                Text(stringResource(Res.string.sync_now))
-            }
-        }
+    Button(enabled = !busy, onClick = onConnect) {
+        Text(stringResource(Res.string.relay_save))
     }
     if (groupId != null) {
         Text(
@@ -350,53 +351,7 @@ private fun FolderPickDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     )
 }
 
-@Composable
-private fun SyncStatusLines(status: SyncStatus, backend: SyncBackend, onConfirmEmpty: () -> Unit) {
-    Text(
-        status.lastSync?.let { stringResource(Res.string.sync_last_sync, syncTimeText(it)) }
-            ?: stringResource(Res.string.sync_never_synced),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    statusMessage(status, backend)?.let { message ->
-        Text(
-            stringResource(message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-    }
-    if (status.looksEmpty) {
-        Text(
-            stringResource(
-                when (backend) {
-                    is SyncBackend.Relay -> Res.string.relay_looks_empty
-                    is SyncBackend.S3 -> Res.string.s3_looks_empty
-                    else -> Res.string.folder_looks_empty
-                },
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        TextButton(onClick = onConfirmEmpty) {
-            Text(stringResource(Res.string.sync_confirm_empty))
-        }
-    }
-}
-
-private fun statusMessage(status: SyncStatus, backend: SyncBackend): StringResource? =
-    status.refused?.refusal?.message()
-        ?: status.s3Refused?.refusal?.message()
-        ?: when {
-            !status.failing -> null
-            backend is SyncBackend.Relay -> Res.string.relay_unreachable
-            backend is SyncBackend.S3 -> Res.string.s3_unreachable
-            else -> Res.string.folder_sync_failing
-        }
-
-private fun RelayRefusal.message(): StringResource = when (this) {
+internal fun RelayRefusal.message(): StringResource = when (this) {
     RelayRefusal.Unauthorized -> Res.string.relay_unauthorized
     RelayRefusal.Forbidden -> Res.string.relay_forbidden
     RelayRefusal.NamespaceFull -> Res.string.relay_full

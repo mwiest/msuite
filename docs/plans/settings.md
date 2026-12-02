@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slice 2 of 6 done.** Started 2026-11-25.
+Status: **slice 3 of 6 done.** Started 2026-11-25.
 
 ## Goal
 
@@ -85,7 +85,7 @@ Your tasks stay on your device. No account needed.
    summary); an emulator check of every route, English and German. After it landed: `76a1da6`.
 2. [x] **Design screen.** The theme is there already (slice 1); a "Dynamic colors" setting (the wallpaper's colors on
    Android 12+, hidden below). Test: the setting persists. After it landed: `9760c93`.
-3. [ ] **Sync screen.** The status card on top and the methods in plain words. Text and layout;
+3. [x] **Sync screen.** The status card on top and the methods in plain words. Text and layout;
    the logic is tested already. After it lands: `<commit>`.
 4. [ ] **Password-protected backup.** The file format (the snapshot as today, plus the root
    wrapped by a key from PBKDF2-SHA-256 over the password, version in the header), save and

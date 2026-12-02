@@ -45,7 +45,6 @@ import com.msuite.todo.resources.s3_secret_missing
 import com.msuite.todo.resources.s3_secret_on_device
 import com.msuite.todo.resources.s3_secret_stored
 import com.msuite.todo.resources.sync_backend_s3_hint
-import com.msuite.todo.resources.sync_now
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -132,33 +131,26 @@ internal fun S3Details(
             modifier = Modifier.padding(vertical = 4.dp),
         )
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Button(
-            enabled = !busy,
-            onClick = {
-                val typed = SyncBackend.S3(
-                    endpoint.trim(),
-                    region.trim(),
-                    bucket.trim(),
-                    prefix.trim(),
-                    accessKey.trim(),
-                )
-                runBusy {
-                    error = live.connectS3(typed, secret)
-                    if (error == null) {
-                        secret = ""
-                        changingSecret = false
-                    }
+    Button(
+        enabled = !busy,
+        onClick = {
+            val typed = SyncBackend.S3(
+                endpoint.trim(),
+                region.trim(),
+                bucket.trim(),
+                prefix.trim(),
+                accessKey.trim(),
+            )
+            runBusy {
+                error = live.connectS3(typed, secret)
+                if (error == null) {
+                    secret = ""
+                    changingSecret = false
                 }
-            },
-        ) {
-            Text(stringResource(Res.string.relay_save))
-        }
-        if (backend is SyncBackend.S3 && secretState == S3Secret.Stored) {
-            TextButton(enabled = !busy, onClick = { runBusy { live.syncNow() } }) {
-                Text(stringResource(Res.string.sync_now))
             }
-        }
+        },
+    ) {
+        Text(stringResource(Res.string.relay_save))
     }
 }
 

@@ -25,14 +25,16 @@ line on its state (the sync line names the method and says when it last synced, 
 synced yet, or that it needs attention; Design names the theme and whether the colors come from the wallpaper; About the version) and opens its
 own screen. Identity shows this device's QR code or scans another's with the camera (joining asks
 first and says the device's tasks will be shared; a join or switch that worked returns and says so
-in a snackbar). Sync has the method chooser (off, a synced folder, a self-hosted relay,
-or S3 storage) that picks the folder, takes the relay's https address, or takes a bucket's endpoint,
+in a snackbar). Sync starts with a card for the active method: its name, the last sync (local date and time, on
+the device's 12- or 24-hour clock) or why it is failing, and Sync now; with sync off, it says the
+tasks stay on this device. Below it the methods, each with a line in plain words (Off: only this
+device; Shared folder: Syncthing, Dropbox, Nextcloud…; Your own relay server; Cloud storage bucket:
+S3 such as Cloudflare R2, Backblaze B2 or AWS), and the chosen one's form, which picks the folder, takes the relay's https address, or takes a bucket's endpoint,
 region, bucket name, optional folder and access key pair (the secret is never shown again: the form
 says it is stored on the device and offers Change to replace it; Connect first checks that it can read, write and
-delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once), shows the group ID an operator's allowlist needs, and reports the last sync (local date and time, on the device's 12- or 24-hour clock)
-or why it is failing (folder, relay or bucket unreachable, key refused, registration refused,
+delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once), shows the group ID an operator's allowlist needs. The reasons for failing are: folder, relay or bucket unreachable, key refused, registration refused,
 namespace full, access key rejected or not allowed, no such bucket, wrong region, device clock
-off, or a bucket secret this device no longer has), with sync on demand. Backup & restore exports
+off, or a bucket secret this device no longer has. Backup & restore exports
 the device's whole state to an
 encrypted file or merges one in (the file is ciphertext under the group's root, so it imports on
 another device once the two are paired), and opens the Recovery key screen, which shows this

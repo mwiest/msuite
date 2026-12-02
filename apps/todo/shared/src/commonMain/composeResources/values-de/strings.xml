@@ -65,9 +65,12 @@
     <string name="folder_sync_failing">Ordner nicht erreichbar. Neuer Versuch alle 10 Sekunden; Änderungen bleiben auf diesem Gerät erhalten.</string>
     <string name="sync_backend">Synchronisierungsart</string>
     <string name="sync_backend_none">Aus</string>
+    <string name="sync_backend_none_desc">Nur dieses Gerät</string>
     <string name="sync_backend_none_hint">Änderungen bleiben auf diesem Gerät. Unter „Sichern &amp; wiederherstellen“ exportierst du sie für ein anderes Gerät.</string>
-    <string name="sync_backend_folder">Ordner</string>
-    <string name="sync_backend_relay">Relay</string>
+    <string name="sync_backend_folder">Geteilter Ordner</string>
+    <string name="sync_backend_folder_desc">Syncthing, Dropbox, Nextcloud…</string>
+    <string name="sync_backend_relay">Eigener Relay-Server</string>
+    <string name="sync_backend_relay_desc">Ein kleiner Server, den du selbst betreibst</string>
     <string name="sync_backend_relay_hint">Synchronisiere über ein selbst betriebenes Relay. Es speichert nur verschlüsselte Daten.</string>
     <string name="relay_url">Relay-Adresse</string>
     <string name="relay_url_hint">https://relay.example (das Relay selbst spricht HTTP hinter einem TLS-Proxy)</string>
@@ -140,7 +143,8 @@
     <string name="source_code">Quellcode</string>
     <string name="third_party">Open-Source-Bibliotheken</string>
     <string name="third_party_licenses">Kotlin, kotlinx (coroutines, datetime, serialization, io), Compose Multiplatform (Material 3, Navigation), AndroidX, SQLDelight, multiplatform-settings, Reorderable, Ktor, OkHttp, Okio, cryptography-kotlin, Kermit, Material Icons und ZXing, alle unter der Apache License 2.0; SLF4J unter der MIT License</string>
-    <string name="sync_backend_s3">S3-Speicher</string>
+    <string name="sync_backend_s3">Cloud-Speicher-Bucket</string>
+    <string name="sync_backend_s3_desc">S3: Cloudflare R2, Backblaze B2, AWS…</string>
     <string name="sync_backend_s3_hint">Synchronisiere über einen S3-kompatiblen Bucket (Cloudflare R2, Backblaze B2, AWS, MinIO). Er speichert nur verschlüsselte Daten. Nutze einen Schlüssel, der nur diesen Bucket erreicht.</string>
     <string name="s3_endpoint">Endpunkt</string>
     <string name="s3_endpoint_hint">https://&lt;konto&gt;.r2.cloudflarestorage.com, ohne Pfad</string>
