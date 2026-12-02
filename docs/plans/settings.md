@@ -86,7 +86,7 @@ Your tasks stay on your device. No account needed.
 2. [x] **Design screen.** The theme is there already (slice 1); a "Dynamic colors" setting (the wallpaper's colors on
    Android 12+, hidden below). Test: the setting persists. After it landed: `9760c93`.
 3. [x] **Sync screen.** The status card on top and the methods in plain words. Text and layout;
-   the logic is tested already. After it lands: `<commit>`.
+   the logic is tested already. After it landed: `ff9893e`.
 4. [ ] **Password-protected backup.** The file format (the snapshot as today, plus the root
    wrapped by a key from PBKDF2-SHA-256 over the password, version in the header), save and
    restore, the Backup & restore screen with the recovery words inside. Decision record first.
