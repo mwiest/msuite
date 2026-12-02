@@ -2,11 +2,14 @@ package com.msuite.todo
 
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.lifecycle.lifecycleScope
 import com.msuite.core.relay.RelayPlug
 import com.msuite.core.s3.S3Plug
@@ -36,6 +39,11 @@ class MainActivity : ComponentActivity() {
             clipboard = app.clipboard,
             fileStoreFactory = { uri -> SafFileStore(applicationContext, android.net.Uri.parse(uri)) },
             is24HourTime = { android.text.format.DateFormat.is24HourFormat(this) },
+            wallpaperColors = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                { dark -> if (dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this) }
+            } else {
+                null
+            },
         )
         liveSync = LiveSyncActions(
             replica = app.replica,

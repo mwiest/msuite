@@ -18,6 +18,13 @@ class TodoSettingsTest : StringSpec({
         TodoSettings(stored).themeMode.value shouldBe ThemeMode.Dark
     }
 
+    "colors from the wallpaper are off until turned on, and the choice is kept" {
+        val stored = MapSettings()
+        TodoSettings(stored).wallpaperColors.value shouldBe false
+        TodoSettings(stored).setWallpaperColors(true)
+        TodoSettings(stored).wallpaperColors.value shouldBe true
+    }
+
     "the last open list is kept; none or a malformed one reads as null" {
         val stored = MapSettings()
         TodoSettings(stored).lastList.value shouldBe null

@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,6 +48,8 @@ import com.msuite.todo.resources.sync_too_new
 import com.msuite.todo.resources.sync_unknown_key
 import com.msuite.todo.resources.sync_write_failed
 import com.msuite.todo.resources.theme
+import com.msuite.todo.resources.wallpaper_colors
+import com.msuite.todo.resources.wallpaper_colors_hint
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -65,9 +70,11 @@ fun BackupScreen(sync: SyncActions, onBack: () -> Unit, onRecovery: () -> Unit) 
     }
 }
 
+/** The theme and, where the platform has them ([wallpaperAvailable]), the wallpaper's colors. */
 @Composable
-fun DesignScreen(settings: TodoSettings, onBack: () -> Unit) {
+fun DesignScreen(settings: TodoSettings, wallpaperAvailable: Boolean, onBack: () -> Unit) {
     val theme by settings.themeMode.collectAsState()
+    val wallpaper by settings.wallpaperColors.collectAsState()
     SettingsScaffold(stringResource(Res.string.design), onBack) {
         Text(
             stringResource(Res.string.theme),
@@ -76,6 +83,19 @@ fun DesignScreen(settings: TodoSettings, onBack: () -> Unit) {
             color = MaterialTheme.colorScheme.primary,
         )
         ThemePicker(theme, settings::setThemeMode)
+        if (wallpaperAvailable) {
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            ListItem(
+                headlineContent = { Text(stringResource(Res.string.wallpaper_colors)) },
+                supportingContent = { Text(stringResource(Res.string.wallpaper_colors_hint)) },
+                trailingContent = { Switch(checked = wallpaper, onCheckedChange = null) },
+                modifier = Modifier.toggleable(
+                    wallpaper,
+                    role = Role.Switch,
+                    onValueChange = settings::setWallpaperColors,
+                ),
+            )
+        }
     }
 }
 

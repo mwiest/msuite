@@ -27,6 +27,8 @@ dependencies {
     implementation(project(":apps:todo:shared"))
     implementation(project(":core:relay"))
     implementation(libs.androidx.activity.compose)
+    // For the wallpaper color schemes; the same Material 3 the shared UI uses.
+    implementation(libs.compose.material3)
     implementation(libs.androidx.documentfile)
     implementation(libs.sqldelight.android.driver)
     implementation(libs.ktor.client.okhttp)

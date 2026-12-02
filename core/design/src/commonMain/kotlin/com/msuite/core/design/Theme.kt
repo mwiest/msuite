@@ -3,6 +3,7 @@
 package com.msuite.core.design
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -13,10 +14,11 @@ import androidx.compose.ui.graphics.Color
  * The suite's Material 3 theme (Compose Multiplatform, so it stays portable to web, decision 0012).
  * Colours come from the logo: teal tones at hue 195 around #3D7A8F and #BDD4DB, and anthracite greys around #474747.
  * The surfaces are repeated as the window background in the Android shell's themes.xml.
+ * [colors] replaces the palette, e.g. with the wallpaper's on Android 12+.
  */
 @Composable
-fun MsuiteTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
+fun MsuiteTheme(dark: Boolean = isSystemInDarkTheme(), colors: ColorScheme? = null, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = colors ?: if (dark) DarkColors else LightColors, content = content)
 }
 
 private object Teal {

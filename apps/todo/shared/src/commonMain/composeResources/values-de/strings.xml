@@ -48,7 +48,7 @@
     </plurals>
     <string name="settings">Einstellungen</string>
     <string name="back">Zurück</string>
-    <string name="theme">Design</string>
+    <string name="theme">Erscheinungsbild</string>
     <string name="theme_system">Systemstandard</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
@@ -192,4 +192,7 @@
     <string name="design">Design</string>
     <string name="about_app">Über ToDo</string>
     <string name="about_summary">Version %1$s</string>
+    <string name="wallpaper_colors">Dynamische Farben</string>
+    <string name="wallpaper_colors_hint">Nutze die Farben deines Hintergrundbilds statt der von ToDo</string>
+    <string name="design_summary_wallpaper">%1$s · dynamische Farben</string>
 </resources>

@@ -22,7 +22,7 @@ the top bar's menu renames the selected list, moves it left or right, or deletes
 how many tasks go with it ("My Tasks" can't be deleted). The gear opens the settings: a list in two groups, Identity & data
 (Identity, Sync, Backup & restore) and App (Design, About ToDo), where each row has an icon and a
 line on its state (the sync line names the method and says when it last synced, that it has not
-synced yet, or that it needs attention; Design names the theme; About the version) and opens its
+synced yet, or that it needs attention; Design names the theme and whether the colors come from the wallpaper; About the version) and opens its
 own screen. Identity shows this device's QR code or scans another's with the camera (joining asks
 first and says the device's tasks will be shared; a join or switch that worked returns and says so
 in a snackbar). Sync has the method chooser (off, a synced folder, a self-hosted relay,
@@ -38,7 +38,8 @@ encrypted file or merges one in (the file is ciphertext under the group's root, 
 another device once the two are paired), and opens the Recovery key screen, which shows this
 device's 24 words, copies them as a sensitive clipboard entry that
 clears after 60 seconds, or restores the key from typed words (after the same confirmation). Design
-picks the theme (system default, light or dark). About ToDo shows the version, author, licence
+picks the theme (system default, light or dark) and, on Android 12 and later, Dynamic colors: whether the colors
+come from the wallpaper instead of ToDo's teal (off until turned on). About ToDo shows the version, author, licence
 (GPL v3 or later), a link to the source code and the
 open-source libraries used. Everything is kept on the device; Android backup is off. Its intended
 features are in [`plans/v1-todo.md`](plans/v1-todo.md).

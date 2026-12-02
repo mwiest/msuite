@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slice 1 of 6 done.** Started 2026-11-25.
+Status: **slice 2 of 6 done.** Started 2026-11-25.
 
 ## Goal
 
@@ -28,6 +28,8 @@ creates or restores the identity deliberately instead of silently.
 - Data first: the "Identity & data" group comes above Design and About.
 - Slice 1 already moves the theme to the Design screen, so every row works, and puts today's
   Export/Import on Backup & restore, which slice 4 replaces in place.
+- Dynamic colors (from the wallpaper) are off by default: the suite keeps one look, and the window background in
+  `themes.xml` matches what Compose then draws.
 - No backup prompt in onboarding (an empty app has nothing to back up); a dismissible card in the
   task list and a hint on the Backup row once tasks exist and neither backup nor sync does.
 
@@ -81,7 +83,7 @@ Your tasks stay on your device. No account needed.
    screen; Sync, pairing and recovery keep today's content, each on its own screen. Check: the
    summaries come from tested functions in `apps/todo/domain` where they hold logic (the sync
    summary); an emulator check of every route, English and German. After it landed: `76a1da6`.
-2. [ ] **Design screen.** The theme is there already (slice 1); a "Colors from wallpaper" setting (dynamic color on
+2. [x] **Design screen.** The theme is there already (slice 1); a "Dynamic colors" setting (the wallpaper's colors on
    Android 12+, hidden below). Test: the setting persists. After it lands: `<commit>`.
 3. [ ] **Sync screen.** The status card on top and the methods in plain words. Text and layout;
    the logic is tested already. After it lands: `<commit>`.

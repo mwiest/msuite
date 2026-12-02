@@ -34,6 +34,7 @@ import com.msuite.todo.resources.back
 import com.msuite.todo.resources.backup
 import com.msuite.todo.resources.backup_summary
 import com.msuite.todo.resources.design
+import com.msuite.todo.resources.design_summary_wallpaper
 import com.msuite.todo.resources.ic_arrow_back
 import com.msuite.todo.resources.ic_chevron_right
 import com.msuite.todo.resources.ic_cloud
@@ -74,10 +75,12 @@ import kotlin.time.Duration.Companion.seconds
 fun SettingsScreen(
     container: TodoContainer,
     version: String,
+    wallpaperAvailable: Boolean,
     onBack: () -> Unit,
     onOpen: (SettingsDestination) -> Unit,
 ) {
     val theme by container.settings.themeMode.collectAsState()
+    val wallpaper by container.settings.wallpaperColors.collectAsState()
     val backend by container.live.backend.collectAsState()
     val status by container.live.status.collectAsState()
     val now by produceState(Clock.System.now()) {
@@ -107,7 +110,13 @@ fun SettingsScreen(
             onOpen(SettingsDestination.Backup)
         }
         GroupHeader(stringResource(Res.string.settings_group_app))
-        SettingsRow(Res.drawable.ic_palette, stringResource(Res.string.design), stringResource(theme.label())) {
+        val themeName = stringResource(theme.label())
+        val design = if (wallpaperAvailable && wallpaper) {
+            stringResource(Res.string.design_summary_wallpaper, themeName)
+        } else {
+            themeName
+        }
+        SettingsRow(Res.drawable.ic_palette, stringResource(Res.string.design), design) {
             onOpen(SettingsDestination.Design)
         }
         SettingsRow(

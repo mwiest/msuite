@@ -49,6 +49,16 @@ class TodoSettings(private val settings: Settings) {
         theme.value = mode
     }
 
+    private val wallpaper = MutableStateFlow(settings.getBoolean(WALLPAPER_COLORS, false))
+
+    /** Whether to take the colors from the wallpaper (Android 12+) instead of the suite's palette. */
+    val wallpaperColors: StateFlow<Boolean> = wallpaper.asStateFlow()
+
+    fun setWallpaperColors(value: Boolean) {
+        settings.putBoolean(WALLPAPER_COLORS, value)
+        wallpaper.value = value
+    }
+
     private val last = MutableStateFlow(settings.getStringOrNull(LAST_LIST)?.let(Uuid::parseOrNull))
 
     /** The list open when the app was last used, if any; it may since have been deleted. */
@@ -166,6 +176,7 @@ class TodoSettings(private val settings: Settings) {
 
     private companion object {
         const val THEME = "theme"
+        const val WALLPAPER_COLORS = "wallpaperColors"
         const val LAST_LIST = "lastList"
         const val DONE_COLLAPSED = "doneCollapsed"
         const val SYNCED_FOLDER_URI = "syncedFolderUri"

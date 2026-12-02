@@ -192,4 +192,7 @@
     <string name="design">Design</string>
     <string name="about_app">About ToDo</string>
     <string name="about_summary">Version %1$s</string>
+    <string name="wallpaper_colors">Dynamic colors</string>
+    <string name="wallpaper_colors_hint">Use your wallpaper's colors instead of ToDo's</string>
+    <string name="design_summary_wallpaper">%1$s · dynamic colors</string>
 </resources>

@@ -71,8 +71,9 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
     }
+    val wallpaper by container.settings.wallpaperColors.collectAsState()
 
-    MsuiteTheme(dark) {
+    MsuiteTheme(dark, shell.wallpaperColors?.takeIf { wallpaper }?.invoke(dark)) {
         CompositionLocalProvider(LocalIs24HourTime provides shell.is24HourTime) {
             val nav = rememberNavController()
             val snackbar = remember { SnackbarHostState() }
@@ -92,12 +93,16 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
                             },
                         )
                     }
-                    composable<SettingsRoute> { SettingsScreen(container, version, { nav.popBackStack() }, open) }
+                    composable<SettingsRoute> {
+                        SettingsScreen(container, version, shell.wallpaperColors != null, { nav.popBackStack() }, open)
+                    }
                     composable<SyncRoute> { SyncScreen(container) { nav.popBackStack() } }
                     composable<BackupRoute> {
                         BackupScreen(container.sync, { nav.popBackStack() }) { open(SettingsDestination.Recovery) }
                     }
-                    composable<DesignRoute> { DesignScreen(container.settings) { nav.popBackStack() } }
+                    composable<DesignRoute> {
+                        DesignScreen(container.settings, shell.wallpaperColors != null) { nav.popBackStack() }
+                    }
                     composable<AboutRoute> { AboutScreen(version) { nav.popBackStack() } }
                     composable<PairingRoute> {
                         PairingScreen(container.pairing, shell.qr, onBack = { nav.popBackStack() }) { message ->
