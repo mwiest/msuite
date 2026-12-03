@@ -4,6 +4,7 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 enum class ThemeMode { System, Light, Dark }
@@ -57,6 +58,16 @@ class TodoSettings(private val settings: Settings) {
     fun setWallpaperColors(value: Boolean) {
         settings.putBoolean(WALLPAPER_COLORS, value)
         wallpaper.value = value
+    }
+
+    private val backedUp = MutableStateFlow(settings.getLongOrNull(LAST_BACKUP)?.let(Instant::fromEpochMilliseconds))
+
+    /** When this device last saved a backup (decision 0092), or `null` before the first. */
+    val lastBackup: StateFlow<Instant?> = backedUp.asStateFlow()
+
+    fun setLastBackup(at: Instant) {
+        settings.putLong(LAST_BACKUP, at.toEpochMilliseconds())
+        backedUp.value = at
     }
 
     private val last = MutableStateFlow(settings.getStringOrNull(LAST_LIST)?.let(Uuid::parseOrNull))
@@ -178,6 +189,7 @@ class TodoSettings(private val settings: Settings) {
         const val THEME = "theme"
         const val WALLPAPER_COLORS = "wallpaperColors"
         const val LAST_LIST = "lastList"
+        const val LAST_BACKUP = "lastBackup"
         const val DONE_COLLAPSED = "doneCollapsed"
         const val SYNCED_FOLDER_URI = "syncedFolderUri"
         const val SYNC_BACKEND = "syncBackend"

@@ -93,7 +93,7 @@ class SafSnapshotFiles(private val activity: ComponentActivity) : SnapshotFiles 
 
     private companion object {
         const val MIME = "application/octet-stream"
-        const val FILE_NAME = "msuite-todo-snapshot.msuite"
+        const val FILE_NAME = "msuite-todo-backup.msuite"
         const val MAX_SNAPSHOT_BYTES = 8 * 1024 * 1024
         const val BUFFER_BYTES = 8 * 1024
     }

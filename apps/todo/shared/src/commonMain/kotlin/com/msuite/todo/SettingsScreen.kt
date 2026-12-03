@@ -21,18 +21,24 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.msuite.todo.domain.BackupSummary
 import com.msuite.todo.domain.Elapsed
 import com.msuite.todo.domain.SyncMethod
 import com.msuite.todo.domain.SyncState
 import com.msuite.todo.domain.SyncSummary
 import com.msuite.todo.domain.ThemeMode
+import com.msuite.todo.domain.backupSummary
 import com.msuite.todo.domain.syncSummary
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.about_app
 import com.msuite.todo.resources.about_summary
 import com.msuite.todo.resources.back
 import com.msuite.todo.resources.backup
-import com.msuite.todo.resources.backup_summary
+import com.msuite.todo.resources.backup_ago_days
+import com.msuite.todo.resources.backup_ago_hours
+import com.msuite.todo.resources.backup_ago_just_now
+import com.msuite.todo.resources.backup_ago_minutes
+import com.msuite.todo.resources.backup_summary_never
 import com.msuite.todo.resources.design
 import com.msuite.todo.resources.design_summary_wallpaper
 import com.msuite.todo.resources.ic_arrow_back
@@ -83,6 +89,7 @@ fun SettingsScreen(
     val wallpaper by container.settings.wallpaperColors.collectAsState()
     val backend by container.live.backend.collectAsState()
     val status by container.live.status.collectAsState()
+    val lastBackup by container.settings.lastBackup.collectAsState()
     val now by produceState(Clock.System.now()) {
         while (true) {
             delay(30.seconds)
@@ -105,7 +112,7 @@ fun SettingsScreen(
         SettingsRow(
             Res.drawable.ic_shield,
             stringResource(Res.string.backup),
-            stringResource(Res.string.backup_summary),
+            backupSummary(lastBackup, now).text(),
         ) {
             onOpen(SettingsDestination.Backup)
         }
@@ -175,6 +182,18 @@ fun ThemeMode.label() = when (this) {
     ThemeMode.System -> Res.string.theme_system
     ThemeMode.Light -> Res.string.theme_light
     ThemeMode.Dark -> Res.string.theme_dark
+}
+
+@Composable
+private fun BackupSummary.text(): String = when (this) {
+    BackupSummary.Never -> stringResource(Res.string.backup_summary_never)
+
+    is BackupSummary.Saved -> when (val ago = ago) {
+        Elapsed.JustNow -> stringResource(Res.string.backup_ago_just_now)
+        is Elapsed.Minutes -> stringResource(Res.string.backup_ago_minutes, ago.count)
+        is Elapsed.Hours -> stringResource(Res.string.backup_ago_hours, ago.count)
+        is Elapsed.Days -> pluralStringResource(Res.plurals.backup_ago_days, ago.count, ago.count)
+    }
 }
 
 @Composable

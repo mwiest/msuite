@@ -53,7 +53,6 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="sync">Synchronisierung</string>
-    <string name="sync_manual_hint">Exportiere den gesamten Stand in eine verschlüsselte Datei und importiere sie auf einem anderen Gerät. Kopple beide Geräte zuerst, damit sie denselben Schlüssel teilen.</string>
     <string name="folder_sync_configured">Synchronisierung mit Ordner:</string>
     <string name="folder_pick">Ordner wählen</string>
     <string name="folder_pick_title">Sync-Ordner wählen</string>
@@ -66,7 +65,7 @@
     <string name="sync_backend">Synchronisierungsart</string>
     <string name="sync_backend_none">Aus</string>
     <string name="sync_backend_none_desc">Nur dieses Gerät</string>
-    <string name="sync_backend_none_hint">Änderungen bleiben auf diesem Gerät. Unter „Sichern &amp; wiederherstellen“ exportierst du sie für ein anderes Gerät.</string>
+    <string name="sync_backend_none_hint">Änderungen bleiben auf diesem Gerät. Damit sie sicher sind, speichere unter „Sichern &amp; wiederherstellen“ eine Sicherung.</string>
     <string name="sync_backend_folder">Geteilter Ordner</string>
     <string name="sync_backend_folder_desc">Syncthing, Dropbox, Nextcloud…</string>
     <string name="sync_backend_relay">Eigener Relay-Server</string>
@@ -92,16 +91,6 @@
     <string name="time_pm">%1$s PM</string>
     <string name="sync_never_synced">Nie synchronisiert</string>
     <string name="sync_now">Jetzt synchronisieren</string>
-    <string name="export">Exportieren</string>
-    <string name="import_file">Importieren</string>
-    <string name="sync_exported">Exportiert.</string>
-    <string name="sync_imported">Importiert.</string>
-    <string name="sync_cancelled">Abgebrochen.</string>
-    <string name="sync_deferred">Die Datei kommt von einem Gerät mit weit vorauslaufender Uhr; importiere sie später erneut.</string>
-    <string name="sync_too_new">Die Datei stammt aus einer neueren App-Version; aktualisiere zuerst diese App.</string>
-    <string name="sync_unknown_key">Die Datei wurde mit einem Schlüssel verschlüsselt, den dieses Gerät nicht hat.</string>
-    <string name="sync_failed">Die Datei konnte nicht gelesen werden.</string>
-    <string name="sync_write_failed">Die Datei konnte nicht geschrieben werden.</string>
     <string name="pairing_hint">Zeige einen Code auf diesem Gerät an und scanne ihn mit dem anderen Gerät. Danach teilen beide Geräte denselben Schlüssel und auch ihre Aufgaben.</string>
     <string name="pair_devices">Geräte koppeln</string>
     <string name="pair_show">Code anzeigen</string>
@@ -192,11 +181,42 @@
         <item quantity="other">vor %1$d Tagen synchronisiert</item>
     </plurals>
     <string name="backup">Sichern &amp; wiederherstellen</string>
-    <string name="backup_summary">Sichere deine Aufgaben in einer Datei</string>
     <string name="design">Design</string>
     <string name="about_app">Über ToDo</string>
     <string name="about_summary">Version %1$s</string>
     <string name="wallpaper_colors">Dynamische Farben</string>
     <string name="wallpaper_colors_hint">Nutze die Farben deines Hintergrundbilds statt der von ToDo</string>
     <string name="design_summary_wallpaper">%1$s · dynamische Farben</string>
+    <string name="backup_hint">Sichere deine Aufgaben und deine Identität in einer Datei, geschützt durch ein Passwort. Mit Datei und Passwort bekommst du alles zurück, auch auf einem neuen Handy.</string>
+    <string name="backup_sync_on">Die Synchronisierung ist an, deine Aufgaben werden also auch automatisch dorthin kopiert.</string>
+    <string name="backup_save">Sicherung speichern</string>
+    <string name="backup_restore">Aus einer Sicherung wiederherstellen</string>
+    <string name="backup_save_title">Sicherung schützen</string>
+    <string name="backup_restore_title">Passwort der Sicherung eingeben</string>
+    <string name="backup_password">Passwort</string>
+    <string name="backup_password_again">Passwort wiederholen</string>
+    <string name="backup_password_hint">Mindestens %1$d Zeichen. Bewahre es gut auf: Ohne Passwort lässt sich die Datei nicht öffnen, und niemand kann es zurücksetzen.</string>
+    <string name="backup_password_too_short">Verwende mindestens %1$d Zeichen.</string>
+    <string name="backup_password_mismatch">Die Passwörter stimmen nicht überein.</string>
+    <string name="backup_working">Das dauert einen Moment …</string>
+    <string name="backup_saved">Sicherung gespeichert.</string>
+    <string name="backup_write_failed">Die Datei konnte nicht geschrieben werden.</string>
+    <string name="backup_restored">Wiederhergestellt.</string>
+    <string name="backup_imported">Importiert.</string>
+    <string name="backup_unreadable">Diese Datei ist keine Sicherung, die diese App lesen kann.</string>
+    <string name="backup_wrong_password">Falsches Passwort, oder die Datei ist beschädigt.</string>
+    <string name="backup_too_new">Die Datei stammt aus einer neueren App-Version; aktualisiere zuerst diese App.</string>
+    <string name="backup_deferred">Die Datei kommt von einem Gerät mit weit vorauslaufender Uhr; stelle sie später erneut wieder her.</string>
+    <string name="backup_own_data_title">Dieses Gerät hat eigene Aufgaben</string>
+    <string name="backup_own_data_text">Dieses Gerät wechselt zur Identität der Sicherung. Sollen seine eigenen Aufgaben und Listen neben den wiederhergestellten bleiben oder gelöscht werden?</string>
+    <string name="backup_keep_both">Beide behalten</string>
+    <string name="backup_delete_own">Eigene löschen</string>
+    <string name="backup_summary_never">Noch keine Sicherung</string>
+    <string name="backup_ago_just_now">Gerade gesichert</string>
+    <string name="backup_ago_minutes">Letzte Sicherung vor %1$d Min.</string>
+    <string name="backup_ago_hours">Letzte Sicherung vor %1$d Std.</string>
+    <plurals name="backup_ago_days">
+        <item quantity="one">Letzte Sicherung vor %1$d Tag</item>
+        <item quantity="other">Letzte Sicherung vor %1$d Tagen</item>
+    </plurals>
 </resources>

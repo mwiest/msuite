@@ -5,8 +5,8 @@ commit. What is intended but not built is in `roadmap.md` and the plans.
 
 Checked against the code on 2026-11-10: **the ToDo app works offline on one device, syncs live
 with paired devices through a folder the user already syncs (Dropbox, Syncthing, Nextcloud), a
-self-hosted relay or an S3-compatible bucket, exports
-an encrypted whole-state snapshot file, pairs a second device by QR, and shows or restores the group
+self-hosted relay or an S3-compatible bucket, saves
+and restores a password-protected backup file, pairs a second device by QR, and shows or restores the group
 key as 24 recovery words.** On first
 start it
 creates "My Tasks" (in the device language). The lists are tabs at the top, after a small square star tab at the very left, and the app reopens on
@@ -34,10 +34,14 @@ region, bucket name, optional folder and access key pair (the secret is never sh
 says it is stored on the device and offers Change to replace it; Connect first checks that it can read, write and
 delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once), shows the group ID an operator's allowlist needs. The reasons for failing are: folder, relay or bucket unreachable, key refused, registration refused,
 namespace full, access key rejected or not allowed, no such bucket, wrong region, device clock
-off, or a bucket secret this device no longer has. Backup & restore exports
-the device's whole state to an
-encrypted file or merges one in (the file is ciphertext under the group's root, so it imports on
-another device once the two are paired), and opens the Recovery key screen, which shows this
+off, or a bucket secret this device no longer has. Backup & restore saves
+the tasks and the identity to one file the user picks, protected by a password of at least 10
+characters typed twice, and restores such a file with its password: the device takes the backup's
+identity and, if it has tasks or lists of its own, asks whether to keep them next to the restored
+ones or delete them; a wrong password says "Wrong password, or the file is damaged"; an export from
+an older version still imports without a password. Its row says when the last backup was saved
+("No backup yet" before the first), and when sync is on the screen says the tasks are also copied
+there. It opens the Recovery key screen, which shows this
 device's 24 words, copies them as a sensitive clipboard entry that
 clears after 60 seconds, or restores the key from typed words (after the same confirmation). Design
 picks the theme (system default, light or dark) and, on Android 12 and later, Dynamic colors: whether the colors
@@ -78,10 +82,9 @@ sync layer. Success is a working demonstration of the architecture and UX, not a
 
 ## Sync, as the user sees it
 
-Partly built. Settings has Export and Import: Export writes the device's whole state to one
-encrypted file, Import merges a chosen file in. The file is AES-256-GCM ciphertext under the group's
-root secret, so a backend or anyone who finds it sees only opaque bytes; it imports on any device
-that holds the group's root, which pairing by QR gives it. Live sync runs through one backend at a
+Partly built. Backup & restore writes the device's whole state and its identity to one file,
+encrypted under a password (decision 0092), and brings both back on any device; a backend or anyone
+who finds it sees only opaque bytes and can only guess the password. Live sync runs through one backend at a
 time, chosen in Settings: a synced folder, where each device writes its edits 10 seconds after the
 last one as encrypted files into the picked folder and reads the others' every 10 seconds while
 the app is open, or a self-hosted relay, where each device stores the same encrypted objects over
@@ -99,7 +102,7 @@ namespace is emptied, a device that has synced before says it looks empty and, o
 confirms that it is, refills it. Architecture in
 `architecture.md`.
 
-- Sync is optional. The user picks a backend: none (export/import a file), a synced folder
+- Sync is optional. The user picks a backend: none (a backup file moves the tasks by hand), a synced folder
   (Syncthing, Nextcloud, Dropbox), WebDAV, an S3-compatible bucket, or the self-hostable msuite
   relay. All of them see only ciphertext.
 - A new device joins by scanning one QR code from a paired device. If it already holds lists and

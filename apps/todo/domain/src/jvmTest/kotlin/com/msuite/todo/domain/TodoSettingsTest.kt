@@ -124,4 +124,11 @@ class TodoSettingsTest : StringSpec({
         val stored = MapSettings("syncBackend" to "s3", "s3.endpoint" to "https://e", "s3.region" to "r")
         TodoSettings(stored).syncBackend.value shouldBe SyncBackend.None
     }
+
+    "the last backup time persists" {
+        val stored = MapSettings()
+        TodoSettings(stored).lastBackup.value shouldBe null
+        TodoSettings(stored).setLastBackup(kotlin.time.Instant.fromEpochMilliseconds(42_000))
+        TodoSettings(stored).lastBackup.value shouldBe kotlin.time.Instant.fromEpochMilliseconds(42_000)
+    }
 })

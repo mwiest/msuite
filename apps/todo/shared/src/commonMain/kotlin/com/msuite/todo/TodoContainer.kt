@@ -1,14 +1,13 @@
 package com.msuite.todo
 
 import com.msuite.core.sync.FileStore
-import com.msuite.core.sync.ManualSync
 import com.msuite.core.sync.Replica
+import com.msuite.todo.domain.BackupActions
 import com.msuite.todo.domain.ListCommands
 import com.msuite.todo.domain.LiveSyncActions
 import com.msuite.todo.domain.PairingActions
 import com.msuite.todo.domain.SnapshotFiles
 import com.msuite.todo.domain.StoredIdentity
-import com.msuite.todo.domain.SyncActions
 import com.msuite.todo.domain.TaskCommands
 import com.msuite.todo.domain.TodoSettings
 import com.msuite.todo.domain.TodoState
@@ -27,7 +26,7 @@ class TodoContainer(
     val lists = ListCommands(replica)
     val tasks = TaskCommands(replica)
     val states: Flow<TodoState> = replica.todoStates()
-    val sync = SyncActions(ManualSync(replica, identity), files)
+    val backup = BackupActions(replica, identity, files, settings)
     val pairing = PairingActions(
         identity = identity,
         backend = liveSync::pairingBackend,

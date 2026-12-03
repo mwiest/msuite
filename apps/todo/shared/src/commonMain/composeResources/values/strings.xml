@@ -53,7 +53,6 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="sync">Sync</string>
-    <string name="sync_manual_hint">Export your whole state to an encrypted file and import it on another device. Both devices must be paired first, so they share the key.</string>
     <string name="folder_sync_configured">Syncing with folder:</string>
     <string name="folder_pick">Pick folder</string>
     <string name="folder_pick_title">Pick your sync folder</string>
@@ -66,7 +65,7 @@
     <string name="sync_backend">Sync method</string>
     <string name="sync_backend_none">Off</string>
     <string name="sync_backend_none_desc">Only this device</string>
-    <string name="sync_backend_none_hint">Changes stay on this device. To move them to another device, export them under Backup &amp; restore.</string>
+    <string name="sync_backend_none_hint">Changes stay on this device. To keep them safe, save a backup under Backup &amp; restore.</string>
     <string name="sync_backend_folder">Shared folder</string>
     <string name="sync_backend_folder_desc">Syncthing, Dropbox, Nextcloud…</string>
     <string name="sync_backend_relay">Your own relay server</string>
@@ -92,16 +91,6 @@
     <string name="time_pm">%1$s PM</string>
     <string name="sync_never_synced">Never synced</string>
     <string name="sync_now">Sync now</string>
-    <string name="export">Export</string>
-    <string name="import_file">Import</string>
-    <string name="sync_exported">Exported.</string>
-    <string name="sync_imported">Imported.</string>
-    <string name="sync_cancelled">Cancelled.</string>
-    <string name="sync_deferred">That file is from a device whose clock is far ahead; import it again later.</string>
-    <string name="sync_too_new">That file is from a newer app version; update first.</string>
-    <string name="sync_unknown_key">That file was encrypted with a key this device doesn't have.</string>
-    <string name="sync_failed">That file could not be read.</string>
-    <string name="sync_write_failed">The file could not be written.</string>
     <string name="pairing_hint">Show a code on this device and scan it with the other one. Both devices then share the same key, and their tasks are shared too.</string>
     <string name="pair_devices">Pair devices</string>
     <string name="pair_show">Show the code</string>
@@ -192,11 +181,42 @@
         <item quantity="other">synced %1$d days ago</item>
     </plurals>
     <string name="backup">Backup &amp; restore</string>
-    <string name="backup_summary">Save your tasks to a file</string>
     <string name="design">Design</string>
     <string name="about_app">About ToDo</string>
     <string name="about_summary">Version %1$s</string>
     <string name="wallpaper_colors">Dynamic colors</string>
     <string name="wallpaper_colors_hint">Use your wallpaper's colors instead of ToDo's</string>
     <string name="design_summary_wallpaper">%1$s · dynamic colors</string>
+    <string name="backup_hint">Save your tasks and your identity in one file, protected by a password. With the file and the password you get everything back, even on a new phone.</string>
+    <string name="backup_sync_on">Sync is on, so your tasks are also copied there automatically.</string>
+    <string name="backup_save">Save backup</string>
+    <string name="backup_restore">Restore from a backup</string>
+    <string name="backup_save_title">Protect the backup</string>
+    <string name="backup_restore_title">Enter the backup's password</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_again">Password again</string>
+    <string name="backup_password_hint">At least %1$d characters. Keep it safe: without it the file can't be opened, and nobody can reset it.</string>
+    <string name="backup_password_too_short">Use at least %1$d characters.</string>
+    <string name="backup_password_mismatch">The passwords don't match.</string>
+    <string name="backup_working">This takes a moment…</string>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_write_failed">The file could not be written.</string>
+    <string name="backup_restored">Restored.</string>
+    <string name="backup_imported">Imported.</string>
+    <string name="backup_unreadable">That file is not a backup this app can read.</string>
+    <string name="backup_wrong_password">Wrong password, or the file is damaged.</string>
+    <string name="backup_too_new">That file is from a newer app version; update first.</string>
+    <string name="backup_deferred">That file is from a device whose clock is far ahead; restore it again later.</string>
+    <string name="backup_own_data_title">This device has tasks of its own</string>
+    <string name="backup_own_data_text">This device switches to the backup's identity. Keep its own tasks and lists next to the restored ones, or delete them?</string>
+    <string name="backup_keep_both">Keep both</string>
+    <string name="backup_delete_own">Delete this device's</string>
+    <string name="backup_summary_never">No backup yet</string>
+    <string name="backup_ago_just_now">Last backup just now</string>
+    <string name="backup_ago_minutes">Last backup %1$d min ago</string>
+    <string name="backup_ago_hours">Last backup %1$d h ago</string>
+    <plurals name="backup_ago_days">
+        <item quantity="one">Last backup %1$d day ago</item>
+        <item quantity="other">Last backup %1$d days ago</item>
+    </plurals>
 </resources>

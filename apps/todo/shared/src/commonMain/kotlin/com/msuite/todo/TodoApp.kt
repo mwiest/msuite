@@ -98,7 +98,7 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
                     }
                     composable<SyncRoute> { SyncScreen(container) { nav.popBackStack() } }
                     composable<BackupRoute> {
-                        BackupScreen(container.sync, { nav.popBackStack() }) { open(SettingsDestination.Recovery) }
+                        BackupScreen(container, { nav.popBackStack() }) { open(SettingsDestination.Recovery) }
                     }
                     composable<DesignRoute> {
                         DesignScreen(container.settings, shell.wallpaperColors != null) { nav.popBackStack() }
