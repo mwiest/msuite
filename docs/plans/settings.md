@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slice 3 of 6 done.** Started 2026-11-25.
+Status: **slice 4 of 6 done.** Started 2026-11-25.
 
 ## Goal
 
@@ -87,11 +87,12 @@ Your tasks stay on your device. No account needed.
    Android 12+, hidden below). Test: the setting persists. After it landed: `9760c93`.
 3. [x] **Sync screen.** The status card on top and the methods in plain words. Text and layout;
    the logic is tested already. After it landed: `ff9893e`.
-4. [ ] **Password-protected backup.** The file format (the snapshot as today, plus the root
+4. [x] **Password-protected backup.** The file format (the snapshot as today, plus the root
    wrapped by a key from PBKDF2-SHA-256 over the password, version in the header), save and
    restore, the Backup & restore screen with the recovery words inside. Decision record first.
-   Tests: round trip, a wrong password, a tampered file, an old export still imports. After it
-   lands: `<commit>`.
+   Tests: round trip, a wrong password, a tampered file, an old export still imports. Restore
+   adopts the backup's identity and asks to keep or delete this device's own data (0092). After it
+   landed: `33c70e9` (format), `a17c3f4` (screen).
 5. [ ] **Identity screen and name.** The name as a synced field (rename reaches every linked
    device) and in the QR (the confirm asks "Link to *Marc*?"); the accordion; wording changes from
    "pair/group" to "link/identity" everywhere. Decision record for the name. Tests in
@@ -106,10 +107,10 @@ the identity's name. The adaptive-colors setting is slice 2.
 
 ## Open questions
 
-- PBKDF2 iteration count and the minimum password length: settle in slice 4's record (OWASP
-  suggests 600 000 for PBKDF2-SHA-256; measure on a low-end device).
-- The backup card in the task list: when it shows, and whether dismissing it is forever. Decide in
-  slice 4.
+- Measure PBKDF2's 600 000 iterations (decision 0092) on a real low-end phone: a save took about
+  8 to 10 s on a struggling emulator, about 0.75 s on the laptop's JVM.
+- The backup card in the task list (deferred from slice 4): when it shows, and whether dismissing
+  it is forever.
 - Automatic backups (replace the file daily) would need the password stored, wrapped under the
   KeyStore. After v1, if at all.
 
