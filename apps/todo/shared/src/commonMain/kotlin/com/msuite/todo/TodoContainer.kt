@@ -26,12 +26,13 @@ class TodoContainer(
     val lists = ListCommands(replica)
     val tasks = TaskCommands(replica)
     val states: Flow<TodoState> = replica.todoStates()
-    val backup = BackupActions(replica, identity, files, settings)
+    val backup = BackupActions(replica, identity, files, settings, onIdentityChanged = liveSync::identityChanged)
     val pairing = PairingActions(
         identity = identity,
         backend = liveSync::pairingBackend,
         onJoined = liveSync::applyJoinedBackend,
         onSwitch = liveSync::applySwitchedBackend,
+        onIdentityChanged = liveSync::identityChanged,
     )
     val live = liveSync
 }

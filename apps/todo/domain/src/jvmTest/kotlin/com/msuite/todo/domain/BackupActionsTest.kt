@@ -44,7 +44,8 @@ private class Device(device: Long, secret: ByteArray, val files: FakeFiles = Fak
         Replica(JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), LocalStore.Schema), DeviceId(device), clock)
     val identity = StoredIdentity(MemoryRootStore(secret))
     val settings = TodoSettings(MapSettings())
-    val actions = BackupActions(replica, identity, files, settings, clock, iterations = 1_000)
+    var identityChanges = 0
+    val actions = BackupActions(replica, identity, files, settings, clock, iterations = 1_000) { identityChanges++ }
     val lists = ListCommands(replica)
     val tasks = TaskCommands(replica)
 
@@ -111,6 +112,8 @@ class BackupActionsTest : StringSpec({
         deleting.actions.restore(deleting.pickAndCheck(file) as BackupCheck.Ready, RestoreMode.SwitchAndDelete)
         deleting.identity.root(KEY_GEN_V1)!!.toList() shouldBe root.toList()
         deleting.titles() shouldBe listOf("Milk")
+        keeping.identityChanges shouldBe 1
+        deleting.identityChanges shouldBe 1
     }
 
     "copying only merges the backup's tasks into this device's identity" {
@@ -119,6 +122,7 @@ class BackupActionsTest : StringSpec({
         b.actions.restore(b.pickAndCheck(file) as BackupCheck.Ready, RestoreMode.Merge)
         b.identity.root(KEY_GEN_V1)!!.toList() shouldBe otherRoot.toList()
         b.titles() shouldContainExactlyInAnyOrder listOf("Milk", "Bread")
+        b.identityChanges shouldBe 0
     }
 
     "a backup of this device's own identity only merges" {
@@ -149,6 +153,7 @@ class BackupActionsTest : StringSpec({
         val ready = b.pickAndCheck(file) as BackupCheck.Ready
         b.actions.restore(ready, RestoreMode.SwitchAndDelete) shouldBe RestoreResult.Deferred
         b.identity.root(KEY_GEN_V1)!!.toList() shouldBe otherRoot.toList()
+        b.identityChanges shouldBe 0
         b.titles() shouldBe listOf("Bread")
     }
 

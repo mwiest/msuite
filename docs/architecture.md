@@ -404,6 +404,10 @@ There is no salt — the same root and backend always produce the same QR.
   (decision 0033; code: `StoredIdentity.adopt` and `PairingActions` in `apps/todo/domain`, the one
   place a scanned QR and typed words both end). Pairing moves the key only; the data reaches the
   other devices through the chosen backend, or by hand as a backup file (decision 0094).
+- Every adopt (a scanned QR, typed words, a backup that switches) ends in
+  `LiveSyncActions.identityChanged()`: sync stops, every plug's bookkeeping is forgotten, and sync
+  starts again under the new identity's namespace. Otherwise it would keep publishing under the old
+  `groupId`, and the old namespace's bookkeeping would make the new one read as emptied (0082).
 - Copying the recovery key marks the clip sensitive and clears it after 60 s unless something else
   was copied since (decision 0041; code: `SensitiveClipboard` in the domain, `AndroidSensitiveClipboard`
   in the shell, the 60 s timer on the application's scope so a rotation does not lose it). The

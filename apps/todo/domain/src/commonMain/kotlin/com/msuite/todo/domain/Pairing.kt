@@ -67,6 +67,7 @@ class PairingActions(
     private val backend: () -> PairingBackend,
     private val onJoined: (BackendType?, ByteArray) -> Unit = { _, _ -> },
     private val onSwitch: (BackendType, ByteArray) -> Boolean = { _, _ -> false },
+    private val onIdentityChanged: () -> Unit = {},
 ) {
 
     /** The bytes this device shows as its QR, or `null` when it holds no root yet. */
@@ -142,8 +143,12 @@ class PairingActions(
     }
 
     /** Adopts the root [words] encode: the camera-less path, with no transport to learn (0073). */
-    suspend fun restore(words: List<String>): JoinResult =
-        RecoveryWords.decode(words)?.let { adopt(it) { JoinResult.Restored } } ?: JoinResult.Unreadable
+    suspend fun restore(words: List<String>): JoinResult = RecoveryWords.decode(words)?.let {
+        adopt(it) {
+            onIdentityChanged()
+            JoinResult.Restored
+        }
+    } ?: JoinResult.Unreadable
 
     private fun previewRoot(root: ByteArray): JoinPreview =
         if (root.contentEquals(identity.root(KEY_GEN_V1))) JoinPreview.AlreadyThisGroup else JoinPreview.Ready

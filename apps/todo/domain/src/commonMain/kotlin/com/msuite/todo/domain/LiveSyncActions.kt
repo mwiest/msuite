@@ -136,6 +136,9 @@ class LiveSyncActions(
     private val s3: S3Options? = null,
 ) {
     private val clock: Clock = Clock.System
+
+    /** Forgetting every plug's bookkeeping after an identity change; a start waits for it. */
+    private var reset: Job? = null
     private val _status = MutableStateFlow(SyncStatus(lastSync = null, pendingChanges = 0))
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
 
@@ -300,15 +303,36 @@ class LiveSyncActions(
         if (liveSync != null) return
         val remembered = settings.remembered.value
         val keep = listOfNotNull(remembered.folder, remembered.relay, remembered.s3).mapNotNull { it.plugId() }
-        scope.launch { replica.forgetAllBut(keep.toSet()) }
+        val pendingReset = reset
+        scope.launch {
+            pendingReset?.join()
+            replica.forgetAllBut(keep.toSet())
+        }
         identity.root(KEY_GEN_V1)
             ?.let(::connectionFor)
             ?.let { (plug, plugId) ->
                 val sync = LiveSync(replica, plug, plugId, TODO_APP_ID, identity, scope, 10.seconds)
                 liveSync = sync
-                startJob = scope.launch { sync.start() }
+                val pendingReset = reset
+                startJob = scope.launch {
+                    pendingReset?.join()
+                    sync.start()
+                }
                 if (pollingWanted) startPolling()
             }
+    }
+
+    /**
+     * The identity was adopted (QR, recovery words or a backup; decision 0094): the running sync
+     * still publishes under the old identity's namespace, and the plugs' bookkeeping is the old
+     * namespace's, so a new one would read as emptied. Stops, forgets it all, and starts afresh; the
+     * next start waits for the forgetting.
+     */
+    fun identityChanged() {
+        stopLiveSync()
+        _status.value = SyncStatus(lastSync = null, pendingChanges = 0)
+        reset = scope.launch { replica.forgetAllBut(emptySet()) }
+        startSyncIfConfigured()
     }
 
     private fun stopLiveSync() {
@@ -355,6 +379,7 @@ class LiveSyncActions(
      * S3 bucket becomes the chosen backend, any other type clears one left from a previous group.
      */
     fun applyJoinedBackend(type: BackendType?, section: ByteArray) {
+        identityChanged()
         if (type == null || !applySwitchedBackend(type, section)) setBackend(SyncBackend.None)
     }
 

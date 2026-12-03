@@ -207,6 +207,19 @@ class PairingTest : StringSpec({
         identity.root(KEY_GEN_V1)?.toList() shouldBe group.toList()
     }
 
+    "restoring words of another identity tells sync, and one's own words don't" {
+        var changes = 0
+        val pairing = PairingActions(
+            StoredIdentity(MemoryRootStore(other)),
+            backend = { PairingBackend(BackendType.Manual) },
+            onIdentityChanged = { changes++ },
+        )
+        pairing.restore(RecoveryWords.encode(group)) shouldBe JoinResult.Restored
+        changes shouldBe 1
+        pairing.restore(RecoveryWords.encode(group)) shouldBe JoinResult.AlreadyThisGroup
+        changes shouldBe 1
+    }
+
     "restoring one's own words changes nothing" {
         val store = MemoryRootStore()
         val pairing = PairingActions(StoredIdentity(store), backend = { PairingBackend(BackendType.Manual) })

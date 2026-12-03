@@ -94,6 +94,7 @@ class BackupActions(
     private val settings: TodoSettings,
     private val clock: Clock = Clock.System,
     iterations: Int = BackupFile.ITERATIONS,
+    private val onIdentityChanged: () -> Unit = {},
 ) {
     private val backup = Backup(replica, identity, iterations = iterations)
 
@@ -139,6 +140,7 @@ class BackupActions(
         if (!backup.accepts(ready.opened)) return RestoreResult.Deferred
         if (mode != RestoreMode.Merge) identity.adopt(ready.opened.root)
         val merged = backup.restore(ready.opened, dropLocal = mode == RestoreMode.SwitchAndDelete)
+        if (mode != RestoreMode.Merge) onIdentityChanged()
         return if (merged == IngestResult.Deferred) RestoreResult.Deferred else RestoreResult.Restored
     }
 

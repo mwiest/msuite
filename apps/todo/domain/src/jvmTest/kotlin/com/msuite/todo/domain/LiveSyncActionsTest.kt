@@ -2,6 +2,7 @@ package com.msuite.todo.domain
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.msuite.core.crypto.BackendType
+import com.msuite.core.crypto.KEY_GEN_V1
 import com.msuite.core.model.CellKey
 import com.msuite.core.model.DeviceId
 import com.msuite.core.model.FieldId
@@ -12,6 +13,7 @@ import com.msuite.core.storage.LocalStore
 import com.msuite.core.sync.BackendPlug
 import com.msuite.core.sync.FileStore
 import com.msuite.core.sync.Replica
+import com.msuite.core.sync.groupId
 import com.msuite.core.sync.testing.MemoryPlug
 import com.msuite.core.sync.testing.PlainFileStore
 import com.msuite.core.sync.testing.TestClock
@@ -118,6 +120,41 @@ class LiveSyncActionsTest : StringSpec({
             live.confirmEmpty()
             live.status.value.looksEmpty shouldBe false
             plug.list("todo/").size shouldBe 1
+
+            live.setBackend(SyncBackend.None)
+        }
+    }
+
+    "after an identity change, sync publishes in the new identity's namespace without holding it as empty" {
+        val plug = MemoryPlug()
+        val replica = replica()
+        val identity = StoredIdentity(MemoryRootStore(ByteArray(32) { 1 }))
+        val newRoot = ByteArray(32) { 2 }
+
+        coroutineScope {
+            val live = LiveSyncActions(
+                replica = replica,
+                identity = identity,
+                settings = TodoSettings(MapSettings()),
+                folderPick = NoPick,
+                fileStoreFactory = { error("no folder") },
+                scope = this,
+                relay = RelayOptions(plugFactory = { _, _ -> plug }),
+            )
+            live.setBackend(SyncBackend.Relay("https://relay.example"))
+            yield()
+            replica.write(mapOf(CellKey(Uuid.random(), FieldId(1)) to byteArrayOf(1)))
+            live.flushPendingChanges()
+            live.syncNow()
+            plug.list("todo/${groupId(identity.root(KEY_GEN_V1)!!)}/").size shouldBe 1
+
+            identity.adopt(newRoot)
+            live.identityChanged()
+            live.syncNow()
+            live.flushPendingChanges()
+            live.syncNow()
+            live.status.value.looksEmpty shouldBe false
+            plug.list("todo/${groupId(newRoot)}/").size shouldBe 1
 
             live.setBackend(SyncBackend.None)
         }
