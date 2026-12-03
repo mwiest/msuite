@@ -1,6 +1,6 @@
 # 0092: A backup is the snapshot plus the root, wrapped under a password
 
-Date: 2026-12-03. Status: accepted. Builds on 0011, 0066 and 0073.
+Date: 2026-12-03. Status: replaced by 0093. Builds on 0011, 0066 and 0073.
 
 ## Context
 

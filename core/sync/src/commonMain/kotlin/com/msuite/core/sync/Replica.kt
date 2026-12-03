@@ -96,11 +96,13 @@ class Replica private constructor(
     suspend fun mergeRemote(batch: Batch): IngestResult = serialized { mergeLocked(batch, from = null) }
 
     /**
-     * Deletes every cell and merges [batch] in one transaction: a restore that drops this device's
-     * data (decision 0092). The clock keeps its state, so later writes still order after both.
+     * Deletes every cell and every plug's bookkeeping, then merges [batch], in one transaction: a
+     * restore that drops this device's data (decision 0093). Batches already read would otherwise
+     * never be fetched again, and their newer cells would stay lost. The clock keeps its state.
      */
     suspend fun replaceWith(batch: Batch): IngestResult = serialized {
         store.clearCells()
+        store.forgetAllBut(emptySet())
         ticks.update { it + 1 }
         mergeLocked(batch, from = null)
     }

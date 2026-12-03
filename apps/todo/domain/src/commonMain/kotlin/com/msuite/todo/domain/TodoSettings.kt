@@ -62,7 +62,7 @@ class TodoSettings(private val settings: Settings) {
 
     private val backedUp = MutableStateFlow(settings.getLongOrNull(LAST_BACKUP)?.let(Instant::fromEpochMilliseconds))
 
-    /** When this device last saved a backup (decision 0092), or `null` before the first. */
+    /** When this device last saved a backup (decision 0093), or `null` before the first. */
     val lastBackup: StateFlow<Instant?> = backedUp.asStateFlow()
 
     fun setLastBackup(at: Instant) {

@@ -1,6 +1,6 @@
 package com.msuite.core.crypto
 
-/** What reading a backup file yielded (decision 0092). */
+/** What reading a backup file yielded (decision 0093). */
 sealed interface BackupOpen {
     /** The root of generation [keyGen] and the manual [snapshot] (0066) it seals. */
     class Opened(val keyGen: Int, val root: ByteArray, val snapshot: ByteArray) : BackupOpen
@@ -16,15 +16,15 @@ sealed interface BackupOpen {
 }
 
 /**
- * The password-protected backup (decision 0092): a cleartext header, the root sealed under
+ * The password-protected backup (decision 0093): a cleartext header, the root sealed under
  * PBKDF2-HMAC-SHA-256 of the password, then the manual snapshot (0066) unchanged. The AAD is the
  * header plus the snapshot's SHA-256, so any changed byte fails the open.
  */
 object BackupFile {
-    /** OWASP's count for PBKDF2-HMAC-SHA-256; files carry their own, so it can rise (0092). */
+    /** OWASP's count for PBKDF2-HMAC-SHA-256; files carry their own, so it can rise (0093). */
     const val ITERATIONS = 600_000
 
-    /** The shortest password [seal] accepts (0092). */
+    /** The shortest password [seal] accepts (0093). */
     const val MIN_PASSWORD_LENGTH = 10
 
     /** Above this a file is refused rather than run: a crafted count would hang the restore. */

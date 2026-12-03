@@ -10,7 +10,7 @@ private const val PASSWORD = "correct horse"
 /** Few rounds keep the tests fast; one test runs the real count. */
 private const val FAST = 1_000
 
-/** Offsets of decision 0092's header, written here from the record. */
+/** Offsets of decision 0093's header, written here from the record. */
 private const val FORMAT_OFFSET = 4
 private const val ITERATIONS_OFFSET = 9
 private const val HEADER_BYTES = 4 + 1 + 4 + 4 + SECRET_SIZE

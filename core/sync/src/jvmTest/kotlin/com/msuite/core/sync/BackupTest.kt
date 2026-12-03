@@ -10,6 +10,7 @@ import com.msuite.core.model.CellKey
 import com.msuite.core.model.DeviceId
 import com.msuite.core.model.FieldId
 import com.msuite.core.model.Model
+import com.msuite.core.model.PlugId
 import com.msuite.core.model.ProtoBatchEncoder
 import com.msuite.core.storage.LocalStore
 import com.msuite.core.sync.testing.TestClock
@@ -65,6 +66,29 @@ class BackupTest : StringSpec({
         val dropped = replica(3).apply { write(mapOf(key(1) to byteArrayOf(3), key(2) to byteArrayOf(3))) }
         backup(dropped, otherRoot).run { restore(open(file, PASSWORD) as BackupRead.Opened, dropLocal = true) }
         dropped.cells() shouldContainExactlyInAnyOrder a.cells()
+    }
+
+    "dropping forgets what every plug has read, so sync starts afresh (0093)" {
+        val a = replica(1).apply { write(mapOf(key(1) to byteArrayOf(1))) }
+        val file = backup(a).save(PASSWORD)
+        val plug = PlugId("folder")
+        val b = replica(2)
+        b.ingest(plug, "k1", Batch(Model.DATA_MODEL_VERSION, a.cells()))
+        b.hasSynced(plug) shouldBe true
+
+        backup(b, otherRoot).run { restore(open(file, PASSWORD) as BackupRead.Opened, dropLocal = true) }
+        b.ingestedKeys(plug) shouldBe emptySet()
+        b.hasSynced(plug) shouldBe false
+    }
+
+    "merging keeps what the plugs have read" {
+        val a = replica(1).apply { write(mapOf(key(1) to byteArrayOf(1))) }
+        val file = backup(a).save(PASSWORD)
+        val plug = PlugId("folder")
+        val b = replica(2)
+        b.ingest(plug, "k1", Batch(Model.DATA_MODEL_VERSION, a.cells()))
+        backup(b, otherRoot).run { restore(open(file, PASSWORD) as BackupRead.Opened, dropLocal = false) }
+        b.ingestedKeys(plug) shouldBe setOf("k1")
     }
 
     "a wrong password or a changed byte changes nothing" {

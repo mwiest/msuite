@@ -90,9 +90,10 @@ Your tasks stay on your device. No account needed.
 4. [x] **Password-protected backup.** The file format (the snapshot as today, plus the root
    wrapped by a key from PBKDF2-SHA-256 over the password, version in the header), save and
    restore, the Backup & restore screen with the recovery words inside. Decision record first.
-   Tests: round trip, a wrong password, a tampered file, an old export still imports. Restore
-   adopts the backup's identity and asks to keep or delete this device's own data (0092). After it
-   landed: `33c70e9` (format), `a17c3f4` (screen).
+   Tests: round trip, a wrong password, a tampered file. Restore merges a backup of the same
+   identity, and for another identity's switches (keeping or deleting this device's data) or only
+   copies its tasks; old exports are dropped (0093). After it landed: `33c70e9` (format),
+   `a17c3f4` (screen), `<commit>` (restore choices).
 5. [ ] **Identity screen and name.** The name as a synced field (rename reaches every linked
    device) and in the QR (the confirm asks "Link to *Marc*?"); the accordion; wording changes from
    "pair/group" to "link/identity" everywhere. Decision record for the name. Tests in
@@ -107,7 +108,7 @@ the identity's name. The adaptive-colors setting is slice 2.
 
 ## Open questions
 
-- Measure PBKDF2's 600 000 iterations (decision 0092) on a real low-end phone: a save took about
+- Measure PBKDF2's 600 000 iterations (decision 0093) on a real low-end phone: a save took about
   8 to 10 s on a struggling emulator, about 0.75 s on the laptop's JVM.
 - The backup card in the task list (deferred from slice 4): when it shows, and whether dismissing
   it is forever.

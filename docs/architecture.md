@@ -22,7 +22,7 @@ in `apps/todo`; the crypto primitives, the batch envelope and the object-key gra
 | `core/relay` | KMP (android, jvm) | The relay wire contract shared with `server/`, and the plug that talks to it (decision 0079) | `RelayApi` paths/headers/status codes, `relayToken`, `RelayPlug`/`RelayRefused` |
 | `core/s3` | KMP (android, jvm) | The S3-compatible object-storage plug (decisions 0084, 0087) | `SigV4` request signing (decision 0084), `S3Credentials`, `S3Config`, `S3Plug`/`S3Refused` (see Sync → S3) |
 | `core/sync-testing` | Kotlin/JVM library, used by tests only | The multi-device simulator harness (decision 0057) | `Cluster`, `SimDevice`, `NetStep`, `SimState` (`MemoryState`, `ReplicaState`), `SimStore` (`BatchStore`, `PlugStore`, `EnvelopePlugStore`) with `Fetch`, `MemoryPlug`, `assertPlugContract`, `TestClock` |
-| `core/crypto` | KMP (android, jvm) | Root secret, per-batch HKDF into AES-256-GCM, QR pairing payload, BIP39 recovery (cryptography-kotlin, decision 0010) | `sha256`, `hmacSha256`, `hkdf`, `pbkdf2Sha256`, `randomSecret`, `AesGcm`, the `BatchEnvelope` (the primitives and envelope of decisions 0010, 0070) and `PairingPayload`/`BackendType` (record 0072) with `S3Section` (record 0085), `RecoveryWords` over `BIP39_ENGLISH` (record 0073) and `BackupFile` (decision 0092) |
+| `core/crypto` | KMP (android, jvm) | Root secret, per-batch HKDF into AES-256-GCM, QR pairing payload, BIP39 recovery (cryptography-kotlin, decision 0010) | `sha256`, `hmacSha256`, `hkdf`, `pbkdf2Sha256`, `randomSecret`, `AesGcm`, the `BatchEnvelope` (the primitives and envelope of decisions 0010, 0070) and `PairingPayload`/`BackendType` (record 0072) with `S3Section` (record 0085), `RecoveryWords` over `BIP39_ENGLISH` (record 0073) and `BackupFile` (decisions 0092, 0093) |
 | `core/design` | Compose Multiplatform (android only for now, source in `commonMain`) | Material 3 theme and shared components (decision 0018) | `MsuiteTheme` wrapping `MaterialTheme` with the logo's palette: teal at hue 195 (#3D7A8F, #BDD4DB) and anthracite greys (#474747), or a scheme passed in (the wallpaper's) |
 | `apps/todo/domain` | KMP (android, jvm), no Compose, package `com.msuite.todo.domain` | ToDo logic: IDs, record types and fields, the projection over `field_state`, read-time rules, commands (decision 0051) | `TodoIds`, `TodoTypes`, `TodoFields`, `projectTodos()`, `todoStates()`, `toPickerMillis()`, `TodoSettings`/`SyncBackend` (none, folder, relay, S3 without its secret)/`RememberedBackends`, `ListCommands`, `TaskCommands`, `BackupActions`/`BackupPick`/`BackupCheck`/`passwordProblem()`, `LiveSyncActions`/`SyncStatus`, `syncSummary()`/`SyncSummary`, `SnapshotFiles`, `StoredIdentity`, `RootStore`, `SecretStore` (the S3 secret, never in `TodoSettings`), `PairingActions`/`JoinResult`/`JoinPreview`, `QrCodes`/`QrMatrix` |
 | `apps/todo/shared` | Compose Multiplatform (android only for now, source in `commonMain`), package `com.msuite.todo` | The ToDo UI: screens and composition root (decisions 0019, 0037, 0051) | `TodoApp(replica, settings, version, shell, identity)` creates "My Tasks" if missing; `ShellServices` holds the platform halves (SAF picker, QR codes, clipboard, the wallpaper's color schemes on Android 12+); `TodoContainer` wires the commands and `todoStates()`; `TasksScreen`, `TaskEditorSheet`, `ListMenu` and the list dialogs, `SettingsScreen` (the list, `SettingsScaffold`, `SettingsRow`; see ToDo app wiring and UI), `SettingsPages` (Sync, Design), `BackupScreen` and `BackupDialogs` (save, restore, the password and merge-or-drop dialogs), `AboutScreen`, `SyncBackendSection` (off/folder/relay/S3, the S3 form in `S3Details`, the status card in `SyncStatusCard`), `PairingScreen` (shows and scans a code), `RecoveryScreen` (words, copy and restore) |
@@ -176,7 +176,7 @@ holds the commands and `todoStates()`; screens launch commands in their own scop
 moves the work off the UI thread (decision 0059). Navigation Compose routes: the tasks
 screen (lists as tabs, decision 0061; the task editor sheet, decision 0062; list menu, dialogs and
 drag to reorder, decision 0063) and the settings list (decision 0064), whose rows open the
-Identity (pairing), Sync, Backup (save and restore, decision 0092; it opens Recovery), Design and About screens
+Identity (pairing), Sync, Backup (save and restore, decision 0093; it opens Recovery), Design and About screens
 (version from the shell); the Sync row's line comes from `syncSummary()` and the Backup row's from `backupSummary()` in `domain`. The open list and whether done tasks are collapsed are remembered in `TodoSettings` (decision 0065). Icons are
 Material vector drawables in the resources. Testable logic sits in `domain` (`TodoState.selected`,
 `TodoList.deletable`, `toPickerMillis`, `TodoSettings`); `shared` has no test target (decision
@@ -414,7 +414,7 @@ There is no salt — the same root and backend always produce the same QR.
   in the shell, the 60 s timer on the application's scope so a rotation does not lose it). The
   recovery route shows the 24 words on demand and restores typed words through the same preview,
   confirmation and [adopt] path as a QR (code: `RecoveryScreen`).
-- Backup (decision 0092; code: `BackupFile` in `core/crypto`, `Backup` in `core/sync`): one file
+- Backup (decision 0093; code: `BackupFile` in `core/crypto`, `Backup` in `core/sync`): one file
   holding the root, wrapped under a password, and the manual snapshot unchanged:
 
   ```
@@ -424,8 +424,11 @@ There is no salt — the same root and backend always produce the same QR.
   The wrapping key is PBKDF2-HMAC-SHA-256 over the UTF-8 password (600 000 iterations, read from
   the header), the root is sealed with `AesGcm`, and the AAD is the header plus the snapshot's
   SHA-256. `Backup.open` checks the whole file before anything changes; `restore` merges, or with
-  "drop" replaces this device's cells in one transaction (`Replica.replaceWith`). An old export
-  (format byte 1, no magic) still imports through `ManualSync`.
+  "drop" replaces this device's cells and forgets every plug's bookkeeping in one transaction
+  (`Replica.replaceWith`), so the next sync reads the whole namespace again. `BackupActions` picks
+  the `RestoreMode`: `Merge` keeps this device's identity (a backup of it, or copying another
+  identity's tasks), `Switch` and `SwitchAndDelete` adopt the backup's root. Old manual exports are
+  not read.
 - Clients hold a set of roots keyed by `keyGen`, so rotation can come later without a format change.
 - At rest (code: `StoredIdentity` + `RootStore` in `apps/todo/domain`, `KeyStoreRootStore` in the
   shell): the root is generated on first use, wrapped with a non-exportable AES-256-GCM key in the

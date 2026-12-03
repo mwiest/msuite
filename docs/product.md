@@ -36,10 +36,12 @@ delete on the relay or bucket and, if not, says why and keeps the current method
 namespace full, access key rejected or not allowed, no such bucket, wrong region, device clock
 off, or a bucket secret this device no longer has. Backup & restore saves
 the tasks and the identity to one file the user picks, protected by a password of at least 10
-characters typed twice, and restores such a file with its password: the device takes the backup's
-identity and, if it has tasks or lists of its own, asks whether to keep them next to the restored
-ones or delete them; a wrong password says "Wrong password, or the file is damaged"; an export from
-an older version still imports without a password. Its row says when the last backup was saved
+characters typed twice, and restores such a file with its password. Restore always asks first, with Cancel: a
+backup of this device's identity is merged; another identity's backup is either switched to (the
+device takes that identity and, if it has tasks or lists of its own, asks whether to keep them next
+to the restored ones or delete them) or only has its tasks copied into this device's identity. A
+wrong password says "Wrong password, or the file is damaged"; a file that isn't a backup, such as
+an export from an older version, is "not a backup this app can read". Its row says when the last backup was saved
 ("No backup yet" before the first), and when sync is on the screen says the tasks are also copied
 there. It opens the Recovery key screen, which shows this
 device's 24 words, copies them as a sensitive clipboard entry that
@@ -83,7 +85,7 @@ sync layer. Success is a working demonstration of the architecture and UX, not a
 ## Sync, as the user sees it
 
 Partly built. Backup & restore writes the device's whole state and its identity to one file,
-encrypted under a password (decision 0092), and brings both back on any device; a backend or anyone
+encrypted under a password (decision 0093), and brings both back on any device; a backend or anyone
 who finds it sees only opaque bytes and can only guess the password. Live sync runs through one backend at a
 time, chosen in Settings: a synced folder, where each device writes its edits 10 seconds after the
 last one as encrypted files into the picked folder and reads the others' every 10 seconds while

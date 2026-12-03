@@ -40,7 +40,7 @@ suspend fun hkdf(input: ByteArray, salt: ByteArray, info: ByteArray, size: Int =
 suspend fun hkdf(input: ByteArray, salt: ByteArray, info: String, size: Int = SECRET_SIZE): ByteArray =
     hkdf(input, salt, info.encodeToByteArray(), size)
 
-/** PBKDF2-HMAC-SHA256 (decision 0092): a [size]-byte key from [password] over [iterations] rounds. */
+/** PBKDF2-HMAC-SHA256 (decision 0093): a [size]-byte key from [password] over [iterations] rounds. */
 suspend fun pbkdf2Sha256(password: ByteArray, salt: ByteArray, iterations: Int, size: Int = SECRET_SIZE): ByteArray =
     provider.get(PBKDF2)
         .secretDerivation(digest = SHA256, iterations = iterations, outputSize = (size * 8).bits, salt = salt)

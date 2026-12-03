@@ -1,19 +1,14 @@
 package com.msuite.todo.domain
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.msuite.core.crypto.BatchEnvelope
 import com.msuite.core.crypto.KEY_GEN_V1
-import com.msuite.core.model.Batch
 import com.msuite.core.model.DeviceId
-import com.msuite.core.model.Model
-import com.msuite.core.model.ProtoBatchEncoder
 import com.msuite.core.storage.LocalStore
-import com.msuite.core.sync.HlcClock
-import com.msuite.core.sync.MANUAL_AAD_CONTEXT
 import com.msuite.core.sync.ManualSync
 import com.msuite.core.sync.Replica
 import com.msuite.core.sync.testing.TestClock
 import com.russhwolf.settings.MapSettings
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -89,41 +84,46 @@ class BackupActionsTest : StringSpec({
         b.settings.lastBackup.value shouldBe null
     }
 
-    "a restore on a fresh device adopts the identity without asking" {
-        val a = Device(1, root).apply { task("Milk") }
-        val b = Device(2, otherRoot).apply { lists.createMyTasksIfMissing("Meine Aufgaben") }
-        val ready = b.pickAndCheck(backupOf(a)).shouldBeInstanceOf<BackupCheck.Ready>()
+    "a backup of another identity says so, and whether this device has data of its own" {
+        val file = backupOf(Device(1, root).apply { task("Milk") })
+        val fresh = Device(2, otherRoot).apply { lists.createMyTasksIfMissing("Meine Aufgaben") }
+        val ready = fresh.pickAndCheck(file).shouldBeInstanceOf<BackupCheck.Ready>()
         ready.otherIdentity shouldBe true
-        ready.askDrop shouldBe false
-
-        b.actions.restore(ready, drop = false)
-        b.identity.root(KEY_GEN_V1)!!.toList() shouldBe root.toList()
-        b.titles() shouldBe listOf("Milk")
+        ready.hasOwnData shouldBe false
+        Device(3, otherRoot).apply { task("Bread") }.pickAndCheck(file)
+            .shouldBeInstanceOf<BackupCheck.Ready>().hasOwnData shouldBe true
     }
 
-    "a device with its own tasks is asked, and merges or drops them" {
+    "switching takes the backup's identity and keeps or deletes this device's tasks" {
         val file = backupOf(Device(1, root).apply { task("Milk") })
 
-        val merging = Device(2, otherRoot).apply { task("Bread") }
-        val ready = merging.pickAndCheck(file).shouldBeInstanceOf<BackupCheck.Ready>()
-        ready.askDrop shouldBe true
-        merging.actions.restore(ready, drop = false)
-        merging.titles() shouldContainExactlyInAnyOrder listOf("Milk", "Bread")
+        val keeping = Device(2, otherRoot).apply { task("Bread") }
+        keeping.actions.restore(keeping.pickAndCheck(file) as BackupCheck.Ready, RestoreMode.Switch)
+        keeping.identity.root(KEY_GEN_V1)!!.toList() shouldBe root.toList()
+        keeping.titles() shouldContainExactlyInAnyOrder listOf("Milk", "Bread")
 
-        val dropping = Device(3, otherRoot).apply { task("Bread") }
-        dropping.actions.restore(dropping.pickAndCheck(file) as BackupCheck.Ready, drop = true)
-        dropping.titles() shouldBe listOf("Milk")
-        dropping.identity.root(KEY_GEN_V1)!!.toList() shouldBe root.toList()
+        val deleting = Device(3, otherRoot).apply { task("Bread") }
+        deleting.actions.restore(deleting.pickAndCheck(file) as BackupCheck.Ready, RestoreMode.SwitchAndDelete)
+        deleting.identity.root(KEY_GEN_V1)!!.toList() shouldBe root.toList()
+        deleting.titles() shouldBe listOf("Milk")
     }
 
-    "a backup of this device's own identity merges without asking" {
-        val a = Device(1, root).apply { task("Milk") }
-        val file = backupOf(a)
+    "copying only merges the backup's tasks into this device's identity" {
+        val file = backupOf(Device(1, root).apply { task("Milk") })
+        val b = Device(2, otherRoot).apply { task("Bread") }
+        b.actions.restore(b.pickAndCheck(file) as BackupCheck.Ready, RestoreMode.Merge)
+        b.identity.root(KEY_GEN_V1)!!.toList() shouldBe otherRoot.toList()
+        b.titles() shouldContainExactlyInAnyOrder listOf("Milk", "Bread")
+    }
+
+    "a backup of this device's own identity only merges" {
+        val file = backupOf(Device(1, root).apply { task("Milk") })
         val b = Device(2, root).apply { task("Bread") }
         val ready = b.pickAndCheck(file).shouldBeInstanceOf<BackupCheck.Ready>()
         ready.otherIdentity shouldBe false
-        ready.askDrop shouldBe false
-        b.actions.restore(ready, drop = false)
+        shouldThrow<IllegalArgumentException> { b.actions.restore(ready, RestoreMode.SwitchAndDelete) }
+        b.titles() shouldBe listOf("Bread")
+        b.actions.restore(ready, RestoreMode.Merge)
         b.titles() shouldContainExactlyInAnyOrder listOf("Milk", "Bread")
     }
 
@@ -137,28 +137,11 @@ class BackupActionsTest : StringSpec({
         b.titles() shouldBe listOf("Bread")
     }
 
-    "an old export still imports, without a password" {
+    "an old export is not a backup" {
         val a = Device(1, root).apply { task("Milk") }
-        val export = ManualSync(a.replica, a.identity).export()
-        val b = Device(2, root, FakeFiles(SnapshotFiles.Outcome.Read(export)))
-        b.actions.pick() shouldBe BackupPick.Imported
-        b.titles() shouldBe listOf("Milk")
-
-        val foreign = Device(3, otherRoot, FakeFiles(SnapshotFiles.Outcome.Read(export)))
-        foreign.actions.pick() shouldBe BackupPick.Unreadable
-    }
-
-    "an old export from the far future or a newer build says so" {
-        val ahead = Device(1, root).apply { clock.millis = HlcClock.MAX_AHEAD.inWholeMilliseconds + 10_000 }
-        ahead.task("Milk")
-        val b =
-            Device(2, root, FakeFiles(SnapshotFiles.Outcome.Read(ManualSync(ahead.replica, ahead.identity).export())))
-        b.actions.pick() shouldBe BackupPick.Deferred
-
-        val newer = BatchEnvelope(ProtoBatchEncoder, { root })
-            .seal(Batch(Model.DATA_MODEL_VERSION + 1, ahead.replica.cells()), MANUAL_AAD_CONTEXT)
-        b.files.outcome = SnapshotFiles.Outcome.Read(newer)
-        b.actions.pick() shouldBe BackupPick.TooNew
+        val b = Device(2, root, FakeFiles(SnapshotFiles.Outcome.Read(ManualSync(a.replica, a.identity).export())))
+        b.actions.pick() shouldBe BackupPick.Unreadable
+        b.titles() shouldBe emptyList()
     }
 
     "a cancelled or unreadable pick says so" {

@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -38,11 +39,8 @@ import com.msuite.todo.domain.SyncBackend
 import com.msuite.todo.domain.passwordProblem
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.backup
-import com.msuite.todo.resources.backup_deferred
 import com.msuite.todo.resources.backup_delete_own
 import com.msuite.todo.resources.backup_hint
-import com.msuite.todo.resources.backup_imported
-import com.msuite.todo.resources.backup_keep_both
 import com.msuite.todo.resources.backup_own_data_text
 import com.msuite.todo.resources.backup_own_data_title
 import com.msuite.todo.resources.backup_password
@@ -71,7 +69,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** PBKDF2 takes a moment on purpose (0092): say so rather than look stuck. */
+/** PBKDF2 takes a moment on purpose (0093): say so rather than look stuck. */
 @Composable
 internal fun Working(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -94,7 +92,7 @@ private fun PasswordField(value: String, label: String, enabled: Boolean = true,
     )
 }
 
-/** The new password, typed twice (decision 0092). */
+/** The new password, typed twice (decision 0093). */
 @Composable
 internal fun SavePasswordDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var password by remember { mutableStateOf("") }
@@ -182,21 +180,28 @@ internal fun RestorePasswordDialog(
     )
 }
 
-/** Merge or drop this device's own data before it switches identity (decision 0092). */
+/** One way out of a [ChoiceDialog]; a [destructive] one is shown in the error color. */
+internal class Choice(val label: StringResource, val destructive: Boolean = false, val onClick: () -> Unit)
+
+/** A question with its [choices] stacked, longest German labels included, and Cancel always last. */
 @Composable
-internal fun OwnDataDialog(onDismiss: () -> Unit, onKeep: () -> Unit, onDrop: () -> Unit) {
+internal fun ChoiceDialog(title: StringResource, text: StringResource, choices: List<Choice>, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.backup_own_data_title)) },
-        text = { Text(stringResource(Res.string.backup_own_data_text)) },
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(text)) },
         confirmButton = {
-            Row {
-                TextButton(onClick = onDrop) {
-                    Text(stringResource(Res.string.backup_delete_own), color = MaterialTheme.colorScheme.error)
+            Column(horizontalAlignment = Alignment.End) {
+                choices.forEach { choice ->
+                    TextButton(onClick = choice.onClick) {
+                        Text(
+                            stringResource(choice.label),
+                            color = if (choice.destructive) MaterialTheme.colorScheme.error else Color.Unspecified,
+                        )
+                    }
                 }
-                TextButton(onClick = onKeep) { Text(stringResource(Res.string.backup_keep_both)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }

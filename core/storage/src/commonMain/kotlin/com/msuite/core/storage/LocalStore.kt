@@ -50,7 +50,7 @@ class LocalStore(private val driver: SqlDriver) : AutoCloseable {
         cells.forEach { db.fieldStateQueries.upsert(it.toRow()) }
     }
 
-    /** Deletes every cell; the plugs' bookkeeping stays (decision 0092's "drop"). */
+    /** Deletes every cell; the plugs' bookkeeping is the caller's to forget (decision 0093). */
     fun clearCells() = db.fieldStateQueries.deleteAll()
 
     /** Per-plug bookkeeping (decision 0036). */

@@ -34,15 +34,18 @@ import com.msuite.todo.domain.BackupCheck
 import com.msuite.todo.domain.BackupPick
 import com.msuite.todo.domain.BackupResult
 import com.msuite.todo.domain.PasswordProblem
+import com.msuite.todo.domain.RestoreMode
 import com.msuite.todo.domain.SyncBackend
 import com.msuite.todo.domain.passwordProblem
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.backup
-import com.msuite.todo.resources.backup_deferred
+import com.msuite.todo.resources.backup_copy
 import com.msuite.todo.resources.backup_delete_own
 import com.msuite.todo.resources.backup_hint
-import com.msuite.todo.resources.backup_imported
-import com.msuite.todo.resources.backup_keep_both
+import com.msuite.todo.resources.backup_keep_own
+import com.msuite.todo.resources.backup_merge
+import com.msuite.todo.resources.backup_other_text
+import com.msuite.todo.resources.backup_other_title
 import com.msuite.todo.resources.backup_own_data_text
 import com.msuite.todo.resources.backup_own_data_title
 import com.msuite.todo.resources.backup_password
@@ -53,9 +56,12 @@ import com.msuite.todo.resources.backup_password_too_short
 import com.msuite.todo.resources.backup_restore
 import com.msuite.todo.resources.backup_restore_title
 import com.msuite.todo.resources.backup_restored
+import com.msuite.todo.resources.backup_same_text
+import com.msuite.todo.resources.backup_same_title
 import com.msuite.todo.resources.backup_save
 import com.msuite.todo.resources.backup_save_title
 import com.msuite.todo.resources.backup_saved
+import com.msuite.todo.resources.backup_switch
 import com.msuite.todo.resources.backup_sync_on
 import com.msuite.todo.resources.backup_too_new
 import com.msuite.todo.resources.backup_unreadable
@@ -76,6 +82,13 @@ private sealed interface BackupDialog {
 
     class RestorePassword(val picked: BackupPick.NeedsPassword) : BackupDialog
 
+    /** A backup of this device's identity: merge, or cancel. */
+    class SameIdentity(val ready: BackupCheck.Ready) : BackupDialog
+
+    /** Another identity's backup: switch to it, copy its tasks only, or cancel. */
+    class OtherIdentity(val ready: BackupCheck.Ready) : BackupDialog
+
+    /** After choosing to switch: keep or delete this device's own data, or cancel. */
     class OwnData(val ready: BackupCheck.Ready) : BackupDialog
 }
 
@@ -114,22 +127,26 @@ private class BackupFlow(private val backup: BackupActions, private val scope: C
         dialog = null
         when {
             checked !is BackupCheck.Ready -> message = checked.label()
-            checked.askDrop -> dialog = BackupDialog.OwnData(checked)
-            else -> restore(checked, drop = false)
+            checked.otherIdentity -> dialog = BackupDialog.OtherIdentity(checked)
+            else -> dialog = BackupDialog.SameIdentity(checked)
         }
     }
 
-    fun restore(ready: BackupCheck.Ready, drop: Boolean) {
+    fun switch(ready: BackupCheck.Ready) {
+        if (ready.hasOwnData) dialog = BackupDialog.OwnData(ready) else restore(ready, RestoreMode.Switch)
+    }
+
+    fun restore(ready: BackupCheck.Ready, mode: RestoreMode) {
         dialog = null
         run {
-            backup.restore(ready, drop)
+            backup.restore(ready, mode)
             message = Res.string.backup_restored
         }
     }
 }
 
 /**
- * Save a password-protected backup and restore one (decision 0092); below, the recovery words on
+ * Save a password-protected backup and restore one (decision 0093); below, the recovery words on
  * their own screen. Saving asks for the password first, so the key is derived after the pick.
  */
 @Composable
@@ -178,10 +195,33 @@ private fun BackupDialogs(flow: BackupFlow) {
         is BackupDialog.RestorePassword ->
             RestorePasswordDialog({ flow.check(open.picked, it) }, close, flow::checked)
 
-        is BackupDialog.OwnData -> OwnDataDialog(
-            onDismiss = close,
-            onKeep = { flow.restore(open.ready, drop = false) },
-            onDrop = { flow.restore(open.ready, drop = true) },
+        is BackupDialog.SameIdentity -> ChoiceDialog(
+            Res.string.backup_same_title,
+            Res.string.backup_same_text,
+            listOf(Choice(Res.string.backup_merge) { flow.restore(open.ready, RestoreMode.Merge) }),
+            close,
+        )
+
+        is BackupDialog.OtherIdentity -> ChoiceDialog(
+            Res.string.backup_other_title,
+            Res.string.backup_other_text,
+            listOf(
+                Choice(Res.string.backup_switch) { flow.switch(open.ready) },
+                Choice(Res.string.backup_copy) { flow.restore(open.ready, RestoreMode.Merge) },
+            ),
+            close,
+        )
+
+        is BackupDialog.OwnData -> ChoiceDialog(
+            Res.string.backup_own_data_title,
+            Res.string.backup_own_data_text,
+            listOf(
+                Choice(Res.string.backup_keep_own) { flow.restore(open.ready, RestoreMode.Switch) },
+                Choice(Res.string.backup_delete_own, destructive = true) {
+                    flow.restore(open.ready, RestoreMode.SwitchAndDelete)
+                },
+            ),
+            close,
         )
 
         null -> Unit
@@ -206,9 +246,6 @@ private fun BackupResult.label(): StringResource? = when (this) {
 
 private fun BackupPick.label(): StringResource? = when (this) {
     BackupPick.Cancelled, is BackupPick.NeedsPassword -> null
-    BackupPick.Imported -> Res.string.backup_imported
-    BackupPick.Deferred -> Res.string.backup_deferred
-    BackupPick.TooNew -> Res.string.backup_too_new
     BackupPick.Unreadable -> Res.string.backup_unreadable
 }
 

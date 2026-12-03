@@ -11,7 +11,7 @@ import com.msuite.core.model.BatchEncoder
 import com.msuite.core.model.MalformedBatch
 import com.msuite.core.model.ProtoBatchEncoder
 
-/** What a backup file held, read and checked whole before anything changes (decision 0092). */
+/** What a backup file held, read and checked whole before anything changes (decision 0093). */
 sealed interface BackupRead {
     /** The identity's [root] and its tasks, ready for [Backup.restore]. */
     class Opened(val root: ByteArray, internal val batch: Batch) : BackupRead
@@ -27,7 +27,7 @@ sealed interface BackupRead {
 }
 
 /**
- * The password-protected backup (decision 0092): the manual snapshot (0066) and the root, sealed
+ * The password-protected backup (decision 0093): the manual snapshot (0066) and the root, sealed
  * under a password. Adopting the root is the app's: `core` only reads it (0039).
  */
 class Backup(
