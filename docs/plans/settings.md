@@ -93,7 +93,7 @@ Your tasks stay on your device. No account needed.
    Tests: round trip, a wrong password, a tampered file. Restore merges a backup of the same
    identity, and for another identity's switches (keeping or deleting this device's data) or only
    copies its tasks; old exports are dropped (0093). After it landed: `33c70e9` (format),
-   `a17c3f4` (screen), `<commit>` (restore choices).
+   `a17c3f4` (screen), `7e8827a` (restore choices).
 5. [ ] **Identity screen and name.** The name as a synced field (rename reaches every linked
    device) and in the QR (the confirm asks "Link to *Marc*?"); the accordion; wording changes from
    "pair/group" to "link/identity" everywhere. Decision record for the name. Tests in
