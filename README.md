@@ -72,7 +72,6 @@ same way:
 
 | Backend | Good for |
 |---|---|
-| Manual file export/import | No setup at all, a one-off transfer |
 | Synced folder (Syncthing, Nextcloud, Dropbox) | Using a sync tool you already run |
 | WebDAV (e.g. Nextcloud) | A server you already have |
 | Object storage (S3, Cloudflare R2, Backblaze B2, MinIO) | Cheap, always-on storage |

@@ -92,7 +92,7 @@ class Replica private constructor(
         store.plugs.isCorrupt(plug, batchKey)
     }
 
-    /** Merges [batch] with no plug bookkeeping: the manual snapshot path (decision 0066). */
+    /** Merges [batch] with no plug bookkeeping: a restored backup (decision 0093). */
     suspend fun mergeRemote(batch: Batch): IngestResult = serialized { mergeLocked(batch, from = null) }
 
     /**
@@ -100,12 +100,18 @@ class Replica private constructor(
      * restore that drops this device's data (decision 0093). Batches already read would otherwise
      * never be fetched again, and their newer cells would stay lost. The clock keeps its state.
      */
-    suspend fun replaceWith(batch: Batch): IngestResult = serialized {
+    suspend fun replaceWith(batch: Batch): IngestResult = serialized replace@{
+        if (!accepted(batch)) return@replace IngestResult.Deferred
         store.clearCells()
         store.forgetAllBut(emptySet())
         ticks.update { it + 1 }
         mergeLocked(batch, from = null)
     }
+
+    /** Whether the clock can take [batch] now, so a merge won't defer it (decision 0040). */
+    suspend fun accepts(batch: Batch): Boolean = serialized { accepted(batch) }
+
+    private fun accepted(batch: Batch) = batch.cells.maxOfOrNull { it.stamp.hlc }?.let(clock::accepts) ?: true
 
     /**
      * Whether [plug] has listed something for this device before: a batch was ingested from it, or

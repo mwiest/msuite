@@ -4,6 +4,7 @@ import com.msuite.core.crypto.BackupFile
 import com.msuite.core.crypto.KEY_GEN_V1
 import com.msuite.core.sync.Backup
 import com.msuite.core.sync.BackupRead
+import com.msuite.core.sync.IngestResult
 import com.msuite.core.sync.Replica
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -29,6 +30,14 @@ sealed interface BackupPick {
     data object Unreadable : BackupPick
 
     class NeedsPassword(internal val bytes: ByteArray) : BackupPick
+}
+
+/** What a restore did. */
+enum class RestoreResult {
+    Restored,
+
+    /** The backup's device clock ran far ahead of this one's (decision 0040): nothing changed. */
+    Deferred,
 }
 
 /** How a restore treats this device's identity and data (decision 0093). */
@@ -124,10 +133,13 @@ class BackupActions(
      * Restores [ready] as [mode] says. A switch needs another identity: within one identity, newer
      * edits win any merge, so a backup can't roll this device back (decision 0093).
      */
-    suspend fun restore(ready: BackupCheck.Ready, mode: RestoreMode) {
+    suspend fun restore(ready: BackupCheck.Ready, mode: RestoreMode): RestoreResult {
         require(mode == RestoreMode.Merge || ready.otherIdentity) { "$mode needs another identity" }
+        // Checked before adopting: a deferred restore must not switch the identity either.
+        if (!backup.accepts(ready.opened)) return RestoreResult.Deferred
         if (mode != RestoreMode.Merge) identity.adopt(ready.opened.root)
-        backup.restore(ready.opened, dropLocal = mode == RestoreMode.SwitchAndDelete)
+        val merged = backup.restore(ready.opened, dropLocal = mode == RestoreMode.SwitchAndDelete)
+        return if (merged == IngestResult.Deferred) RestoreResult.Deferred else RestoreResult.Restored
     }
 
     /** A task, or a list besides "My Tasks", which every device creates (decision 0031). */

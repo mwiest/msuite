@@ -35,11 +35,13 @@ import com.msuite.todo.domain.BackupPick
 import com.msuite.todo.domain.BackupResult
 import com.msuite.todo.domain.PasswordProblem
 import com.msuite.todo.domain.RestoreMode
+import com.msuite.todo.domain.RestoreResult
 import com.msuite.todo.domain.SyncBackend
 import com.msuite.todo.domain.passwordProblem
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.backup
 import com.msuite.todo.resources.backup_copy
+import com.msuite.todo.resources.backup_deferred
 import com.msuite.todo.resources.backup_delete_own
 import com.msuite.todo.resources.backup_hint
 import com.msuite.todo.resources.backup_keep_own
@@ -139,8 +141,10 @@ private class BackupFlow(private val backup: BackupActions, private val scope: C
     fun restore(ready: BackupCheck.Ready, mode: RestoreMode) {
         dialog = null
         run {
-            backup.restore(ready, mode)
-            message = Res.string.backup_restored
+            message = when (backup.restore(ready, mode)) {
+                RestoreResult.Restored -> Res.string.backup_restored
+                RestoreResult.Deferred -> Res.string.backup_deferred
+            }
         }
     }
 }

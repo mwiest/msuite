@@ -1,6 +1,6 @@
 # 0066: Live plugs are put/list/get; the manual plug is a snapshot export/import
 
-Date: 2026-10-16. Status: accepted. Realizes the plug interface of 0003; leaves 0029's key grammar
+Date: 2026-10-16. Status: accepted; its manual plug is replaced by 0094. Realizes the plug interface of 0003; leaves 0029's key grammar
 to step 6.
 
 ## Context

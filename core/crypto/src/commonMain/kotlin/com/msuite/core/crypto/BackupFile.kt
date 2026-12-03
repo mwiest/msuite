@@ -17,7 +17,7 @@ sealed interface BackupOpen {
 
 /**
  * The password-protected backup (decision 0093): a cleartext header, the root sealed under
- * PBKDF2-HMAC-SHA-256 of the password, then the manual snapshot (0066) unchanged. The AAD is the
+ * PBKDF2-HMAC-SHA-256 of the password, then the sealed snapshot of every cell. The AAD is the
  * header plus the snapshot's SHA-256, so any changed byte fails the open.
  */
 object BackupFile {

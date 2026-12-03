@@ -1,6 +1,6 @@
 # 0093: Restoring a backup switches identity or only copies tasks; old exports are dropped
 
-Date: 2026-12-03. Status: accepted. Replaces 0092, whose file format, iteration count and password
+Date: 2026-12-03. Status: accepted; its line on `ManualSync` is replaced by 0094. Replaces 0092, whose file format, iteration count and password
 rules it keeps unchanged.
 
 ## Context

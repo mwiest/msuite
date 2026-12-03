@@ -4,7 +4,7 @@ How the code is organised, and the sync design it is being built towards. What t
 user is in `product.md`; why it is built this way is in `decisions/`. A change in structure updates
 this file in the same commit.
 
-**Status (2026-11-04):** steps 2 to 10 are code: the merge core, the manual plug and the harness in
+**Status (2026-11-04):** steps 2 to 10 are code: the merge core and the harness in
 `core/model`, `core/sync` and `core/sync-testing`; storage (step 3) in `core/storage`; the ToDo app
 in `apps/todo`; the crypto primitives, the batch envelope and the object-key grammar in
 `core/crypto` and `core/sync`, with simulator Layer 3; the relay and compaction (step 9) in
@@ -18,7 +18,7 @@ in `apps/todo`; the crypto primitives, the batch envelope and the object-key gra
 |---|---|---|---|
 | `core/model` | KMP (android, jvm) | Domain types, stable record IDs (UUID) and stable opaque field/op IDs, op definitions, the data-model version header (= 1), the identity `upcast` hook, the batch/snapshot encoder interface (kotlinx.serialization ProtoBuf, decision 0016) | `Hlc`, `DeviceId`, `FieldId`, `CoreFields`, `Stamp`, `Cell`, `PlugId`, `FractionalIndex`, `Batch`, `ProtoBatchEncoder`, `Value`, `ValueCodec`, `DATA_MODEL_VERSION` |
 | `core/storage` | KMP (android, jvm) | SQLDelight database (decision 0046): the generic `field_state` table (decision 0035), ingested and unreadable batch keys, per-plug watermarks and unconfirmed publishes, the device ID | `LocalStore` over all its tables (see Sync → Data and merge) |
-| `core/sync` | KMP (android, jvm) | HLC, LWW merge behind `merge()`, batch building and ingest, backend-plug interface (`put`/`list`/`get`), object keys, plug adapters | `HlcClock`, `merge()`, `ingest()`, `buildDelta()`, `Replica`, `BackendPlug`, `ManualSync`, `Backup`, `ObjectKey`/`ObjectKeyPrefix`/`groupId`, simulator Layer 1 |
+| `core/sync` | KMP (android, jvm) | HLC, LWW merge behind `merge()`, batch building and ingest, backend-plug interface (`put`/`list`/`get`), object keys, plug adapters | `HlcClock`, `merge()`, `ingest()`, `buildDelta()`, `Replica`, `BackendPlug`, `Backup`, `ObjectKey`/`ObjectKeyPrefix`/`groupId`, simulator Layer 1 |
 | `core/relay` | KMP (android, jvm) | The relay wire contract shared with `server/`, and the plug that talks to it (decision 0079) | `RelayApi` paths/headers/status codes, `relayToken`, `RelayPlug`/`RelayRefused` |
 | `core/s3` | KMP (android, jvm) | The S3-compatible object-storage plug (decisions 0084, 0087) | `SigV4` request signing (decision 0084), `S3Credentials`, `S3Config`, `S3Plug`/`S3Refused` (see Sync → S3) |
 | `core/sync-testing` | Kotlin/JVM library, used by tests only | The multi-device simulator harness (decision 0057) | `Cluster`, `SimDevice`, `NetStep`, `SimState` (`MemoryState`, `ReplicaState`), `SimStore` (`BatchStore`, `PlugStore`, `EnvelopePlugStore`) with `Fetch`, `MemoryPlug`, `assertPlugContract`, `TestClock` |
@@ -113,7 +113,7 @@ in the client.
   the plug's watermark, which moves on `pushed`; a published key stays unconfirmed until a listing
   shows it, and one missing from `MAX_CONFIRM_MISSES` listings rewinds the watermark so its cells
   are sent again (decision 0077). A merge that changes cells moves every other plug's watermark
-  below the oldest changed cell, and a manual import moves every plug's, so cells that arrived
+  below the oldest changed cell, and a restored backup moves every plug's, so cells that arrived
   from elsewhere reach each plug this device has pushed to (decision 0089). Every operation holds a coroutine `Mutex` and
   runs in one transaction, in the replica's coroutine context (default `Dispatchers.Default`, so
   the blocking driver stays off the UI thread, decision 0059). The app opens one replica per database and writes only through it;
@@ -195,7 +195,7 @@ epoch days, decision 0052) and `Ref` (a record's `Uuid`, decision 0053). Layout 
 
 ### Batch envelope (encryption)
 
-Code in `core/crypto` (decision 0010); the manual plug, the folder plug (`LiveSync`) and simulator
+Code in `core/crypto` (decision 0010); the backup (`Backup`), the folder plug (`LiveSync`) and simulator
 Layer 3 wire the AAD:
 
 ```
@@ -206,7 +206,7 @@ ciphertext: AES-256-GCM(K, fixed zero nonce, encoded batch, aad)
 ```
 
 The context is a plug object's key minus its `hash` (`{appId}/{groupId}/v{fmt}_{type}_{deviceId}_{hlcLo}_{hlcHi}`),
-or a constant label for the manual snapshot file, which has no key. The header is cleartext and
+or the constant `SNAPSHOT_AAD_CONTEXT` for the snapshot inside a backup, which has no key. The header is cleartext and
 authenticated, so a reader decides `TooNew` (0067) and an unknown `keyGen` before deriving any key,
 and a reader that rebuilds the context from the key it fetched rejects a batch that was renamed,
 moved or replayed elsewhere. `LiveSync` keeps the last sealed object in memory and re-sends it
@@ -247,18 +247,13 @@ files in, create-only, and deletes the twin.
 
 | Plug | One batch is | Namespace is | Atomic publish | Create-only | `list` |
 |---|---|---|---|---|---|
-| Manual (v1) | the whole full-state snapshot, one file | - | file write | each export is a fresh compacted snapshot | - |
 | Synced folder (SAF) | a file | nested subfolders | write `.tmp_*` to local cache, then copy to cloud target | unique names; a retry re-sends the same sealed bytes | list children |
 | WebDAV | a resource | nested collections | `PUT`, or `PUT` temp + `MOVE` | `If-None-Match: *` | `PROPFIND Depth:1` |
 | Object storage (S3, R2, B2, MinIO) | an object | a key prefix | native | `If-None-Match: *` | `ListObjectsV2(prefix)` |
 | Relay | a file on disk | nested directories | relay does temp + rename | relay rejects existing names and checks the hash | relay lists the namespace |
 
-The manual plug is a single-file export/import holding one full-state snapshot (code: `ManualSync`
-in `core/sync`; decision 0066). Importing merges `local ⊕ snapshot`; a snapshot is a delta over
-every field, so this exercises the same reducer. The file is a `BatchEnvelope` under the group root
-with the constant manual AAD context (decisions 0010, 0070, 0071), so it holds only ciphertext and
-imports only where the root is known — pairing gives a second device that root (`Identity, pairing
-and recovery`). The live
+The manual plug (decision 0066) is gone; a backup (`Identity, pairing and recovery`) is the one
+snapshot file left, and restoring it merges `local ⊕ snapshot` through the same reducer. The live
 plugs implement `BackendPlug`; the
 multi-object keys are first used at runtime by the synced-folder plug, the v1 milestone (decision
 0042). Its logic sits behind a small file-system interface, so the simulator runs it on `jvm` with
@@ -408,14 +403,15 @@ There is no salt — the same root and backend always produce the same QR.
 - A joining device keeps its data: it switches to the group's root and keeps its `deviceId`
   (decision 0033; code: `StoredIdentity.adopt` and `PairingActions` in `apps/todo/domain`, the one
   place a scanned QR and typed words both end). Pairing moves the key only; the data reaches the
-  other devices through the plug — v1's manual export file, the synced folder from step 8.
+  other devices through the chosen backend, or by hand as a backup file (decision 0094).
 - Copying the recovery key marks the clip sensitive and clears it after 60 s unless something else
   was copied since (decision 0041; code: `SensitiveClipboard` in the domain, `AndroidSensitiveClipboard`
   in the shell, the 60 s timer on the application's scope so a rotation does not lose it). The
   recovery route shows the 24 words on demand and restores typed words through the same preview,
   confirmation and [adopt] path as a QR (code: `RecoveryScreen`).
-- Backup (decision 0093; code: `BackupFile` in `core/crypto`, `Backup` in `core/sync`): one file
-  holding the root, wrapped under a password, and the manual snapshot unchanged:
+- Backup (decisions 0093, 0094; code: `BackupFile` in `core/crypto`, `Backup` in `core/sync`): one file
+  holding the root, wrapped under a password, and a snapshot of every cell, a `BatchEnvelope`
+  under the root with `SNAPSHOT_AAD_CONTEXT`:
 
   ```
   "MSBK" | format (1 byte) | keyGen | iterations | salt (32) | wrapped root (32 + 16) | snapshot
@@ -427,8 +423,10 @@ There is no salt — the same root and backend always produce the same QR.
   "drop" replaces this device's cells and forgets every plug's bookkeeping in one transaction
   (`Replica.replaceWith`), so the next sync reads the whole namespace again. `BackupActions` picks
   the `RestoreMode`: `Merge` keeps this device's identity (a backup of it, or copying another
-  identity's tasks), `Switch` and `SwitchAndDelete` adopt the backup's root. Old manual exports are
-  not read.
+  identity's tasks), `Switch` and `SwitchAndDelete` adopt the backup's root. A backup the
+  clock can't take yet (decision 0040) changes nothing: `BackupActions` checks `Backup.accepts`
+  before adopting, and `Replica.replaceWith` checks again before deleting. Files that aren't
+  backups, old manual exports included, are not read.
 - Clients hold a set of roots keyed by `keyGen`, so rotation can come later without a format change.
 - At rest (code: `StoredIdentity` + `RootStore` in `apps/todo/domain`, `KeyStoreRootStore` in the
   shell): the root is generated on first use, wrapped with a non-exportable AES-256-GCM key in the

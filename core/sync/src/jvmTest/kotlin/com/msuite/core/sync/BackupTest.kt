@@ -28,10 +28,10 @@ private val otherRoot = ByteArray(32) { (it + 1).toByte() }
 
 private fun key(field: Int) = CellKey(record, FieldId(field))
 
-private fun replica(device: Long) = Replica(
+private fun replica(device: Long, wallMillis: Long = 1_000) = Replica(
     JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), LocalStore.Schema),
     DeviceId(device),
-    TestClock(1_000),
+    TestClock(wallMillis),
 )
 
 private fun identity(secret: ByteArray) = IdentityProvider { keyGen -> if (keyGen == KEY_GEN_V1) secret else null }
@@ -104,7 +104,7 @@ class BackupTest : StringSpec({
     "a snapshot from a newer data model is too new" {
         val a = replica(1).apply { write(mapOf(key(1) to byteArrayOf(1))) }
         val newer = BatchEnvelope(ProtoBatchEncoder, { root })
-            .seal(Batch(Model.DATA_MODEL_VERSION + 1, a.cells()), MANUAL_AAD_CONTEXT)
+            .seal(Batch(Model.DATA_MODEL_VERSION + 1, a.cells()), SNAPSHOT_AAD_CONTEXT)
         val file = BackupFile.seal(KEY_GEN_V1, root, PASSWORD, newer, iterations = 1_000)
         backup(replica(2)).open(file, PASSWORD) shouldBe BackupRead.TooNew
     }
@@ -114,12 +114,25 @@ class BackupTest : StringSpec({
         backup(replica(2)).open(file, PASSWORD) shouldBe BackupRead.Unreadable
     }
 
-    "an old export still imports through the manual plug" {
+    "a backup from a clock far ahead changes nothing, not even with drop" {
+        val ahead = replica(1, HlcClock.MAX_AHEAD.inWholeMilliseconds + 10_000)
+            .apply { write(mapOf(key(1) to byteArrayOf(1))) }
+        val file = backup(ahead).save(PASSWORD)
+        val b = replica(2).apply { write(mapOf(key(2) to byteArrayOf(2))) }
+        val mine = b.cells()
+        val opened = backup(b, otherRoot).open(file, PASSWORD).shouldBeInstanceOf<BackupRead.Opened>()
+        backup(b, otherRoot).accepts(opened) shouldBe false
+
+        backup(b, otherRoot).restore(opened, dropLocal = true) shouldBe IngestResult.Deferred
+        backup(b, otherRoot).restore(opened, dropLocal = false) shouldBe IngestResult.Deferred
+        b.cells() shouldBe mine
+    }
+
+    "an old export, the bare snapshot, is not a backup" {
         val a = replica(1).apply { write(mapOf(key(1) to byteArrayOf(1))) }
-        val export = ManualSync(a, identity(root)).export()
+        val export = BatchEnvelope(ProtoBatchEncoder, { root })
+            .seal(Batch(Model.DATA_MODEL_VERSION, a.cells()), SNAPSHOT_AAD_CONTEXT)
         BackupFile.isBackup(export) shouldBe false
-        val b = replica(2)
-        ManualSync(b, identity(root)).import(export)
-        b.cells() shouldContainExactlyInAnyOrder a.cells()
+        backup(replica(2)).open(export, PASSWORD) shouldBe BackupRead.Unreadable
     }
 })

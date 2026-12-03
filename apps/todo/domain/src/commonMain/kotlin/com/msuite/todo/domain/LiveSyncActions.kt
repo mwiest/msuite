@@ -121,7 +121,7 @@ fun isAllowedServerUrl(url: String, allowInsecure: Boolean): Boolean =
 /**
  * The live plug wired to the settings and replica (decision 0037): one backend at a time, chosen in
  * [TodoSettings]. Polling, flush and status are backend-neutral; a switch stops the old sync before
- * the new one starts. The manual snapshot export/import stays in [SyncActions] (decision 0066).
+ * the new one starts. Backup and restore are [BackupActions]' (decision 0093).
  */
 // One facade over the backend lifecycle (choose, join, switch, poll, report), with one options object per backend.
 @Suppress("TooManyFunctions", "LongParameterList")

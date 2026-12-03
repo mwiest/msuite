@@ -1,11 +1,16 @@
 package com.msuite.todo.domain
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.msuite.core.crypto.BatchEnvelope
 import com.msuite.core.crypto.KEY_GEN_V1
+import com.msuite.core.model.Batch
 import com.msuite.core.model.DeviceId
+import com.msuite.core.model.Model
+import com.msuite.core.model.ProtoBatchEncoder
 import com.msuite.core.storage.LocalStore
-import com.msuite.core.sync.ManualSync
+import com.msuite.core.sync.HlcClock
 import com.msuite.core.sync.Replica
+import com.msuite.core.sync.SNAPSHOT_AAD_CONTEXT
 import com.msuite.core.sync.testing.TestClock
 import com.russhwolf.settings.MapSettings
 import io.kotest.assertions.throwables.shouldThrow
@@ -123,7 +128,7 @@ class BackupActionsTest : StringSpec({
         ready.otherIdentity shouldBe false
         shouldThrow<IllegalArgumentException> { b.actions.restore(ready, RestoreMode.SwitchAndDelete) }
         b.titles() shouldBe listOf("Bread")
-        b.actions.restore(ready, RestoreMode.Merge)
+        b.actions.restore(ready, RestoreMode.Merge) shouldBe RestoreResult.Restored
         b.titles() shouldContainExactlyInAnyOrder listOf("Milk", "Bread")
     }
 
@@ -137,9 +142,21 @@ class BackupActionsTest : StringSpec({
         b.titles() shouldBe listOf("Bread")
     }
 
+    "a backup from a clock far ahead is deferred and changes nothing" {
+        val ahead = Device(1, root).apply { clock.millis = HlcClock.MAX_AHEAD.inWholeMilliseconds + 10_000 }
+        val file = backupOf(ahead.apply { task("Milk") })
+        val b = Device(2, otherRoot).apply { task("Bread") }
+        val ready = b.pickAndCheck(file) as BackupCheck.Ready
+        b.actions.restore(ready, RestoreMode.SwitchAndDelete) shouldBe RestoreResult.Deferred
+        b.identity.root(KEY_GEN_V1)!!.toList() shouldBe otherRoot.toList()
+        b.titles() shouldBe listOf("Bread")
+    }
+
     "an old export is not a backup" {
         val a = Device(1, root).apply { task("Milk") }
-        val b = Device(2, root, FakeFiles(SnapshotFiles.Outcome.Read(ManualSync(a.replica, a.identity).export())))
+        val export = BatchEnvelope(ProtoBatchEncoder, { root })
+            .seal(Batch(Model.DATA_MODEL_VERSION, a.replica.cells()), SNAPSHOT_AAD_CONTEXT)
+        val b = Device(2, root, FakeFiles(SnapshotFiles.Outcome.Read(export)))
         b.actions.pick() shouldBe BackupPick.Unreadable
         b.titles() shouldBe emptyList()
     }

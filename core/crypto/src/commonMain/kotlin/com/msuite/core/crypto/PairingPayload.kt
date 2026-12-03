@@ -19,7 +19,7 @@ private const val MIN_BYTES = BODY_BYTES + CHECKSUM_BYTES
 // The ids are the QR's wire format, not calculations.
 @Suppress("MagicNumber")
 enum class BackendType(val id: Int) {
-    /** The manual snapshot file: the only plug so far, and one with nothing to carry (decision 0066). */
+    /** No sync set up, so nothing to carry; the name is from the manual plug, now gone (decision 0093). */
     Manual(0),
 
     /** The synced-folder plug: no config carried, the joining device picks its own folder (0042, 0072). */

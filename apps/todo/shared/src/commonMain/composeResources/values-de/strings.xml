@@ -105,7 +105,7 @@
     <string name="pair_confirm_title">Dieser Gruppe beitreten?</string>
     <string name="pair_confirm_body">Die Listen und Aufgaben dieses Geräts werden mit allen Geräten der Gruppe geteilt. Sie bleiben auch auf diesem Gerät.</string>
     <string name="pair_confirm_join">Beitreten</string>
-    <string name="pair_joined_file">Beigetreten. Diese Gruppe synchronisiert per Dateiübertragung.</string>
+    <string name="pair_joined_no_sync">Beigetreten. Für diese Identität ist noch keine Synchronisierung eingerichtet.</string>
     <string name="pair_joined_folder">Beigetreten. Diese Gruppe synchronisiert über einen Ordner.</string>
     <string name="pair_joined_relay">Beigetreten. Diese Gruppe synchronisiert über ein Relay.</string>
     <string name="pair_joined_s3">Beigetreten. Diese Gruppe synchronisiert über einen S3-Speicher.</string>
@@ -220,6 +220,7 @@
     <string name="backup_copy">Nur Aufgaben kopieren</string>
     <string name="backup_keep_own">Behalten</string>
     <string name="backup_too_new">Die Sicherung stammt aus einer neueren App-Version; aktualisiere zuerst diese App.</string>
+    <string name="backup_deferred">Diese Sicherung stammt von einem Gerät mit weit vorauslaufender Uhr. Nichts wurde geändert; stelle sie später erneut wieder her.</string>
     <plurals name="backup_ago_days">
         <item quantity="one">Letzte Sicherung vor %1$d Tag</item>
         <item quantity="other">Letzte Sicherung vor %1$d Tagen</item>

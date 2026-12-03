@@ -41,7 +41,8 @@ backup of this device's identity is merged; another identity's backup is either 
 device takes that identity and, if it has tasks or lists of its own, asks whether to keep them next
 to the restored ones or delete them) or only has its tasks copied into this device's identity. A
 wrong password says "Wrong password, or the file is damaged"; a file that isn't a backup, such as
-an export from an older version, is "not a backup this app can read". Its row says when the last backup was saved
+an export from an older version, is "not a backup this app can read". A backup from a device whose clock ran far ahead changes nothing
+and says to restore it later. Its row says when the last backup was saved
 ("No backup yet" before the first), and when sync is on the screen says the tasks are also copied
 there. It opens the Recovery key screen, which shows this
 device's 24 words, copies them as a sensitive clipboard entry that

@@ -101,7 +101,7 @@
     <string name="pair_confirm_title">Join this group?</string>
     <string name="pair_confirm_body">This device's lists and tasks will be shared with every device in the group. They stay on this device too.</string>
     <string name="pair_confirm_join">Join</string>
-    <string name="pair_joined_file">Joined. This group syncs by file transfer.</string>
+    <string name="pair_joined_no_sync">Joined. This identity has no sync set up yet.</string>
     <string name="pair_joined_folder">Joined. This group syncs through a folder.</string>
     <string name="pair_joined_relay">Joined. This group syncs through a relay.</string>
     <string name="pair_joined_s3">Joined. This group syncs through S3 object storage.</string>
@@ -220,6 +220,7 @@
     <string name="backup_copy">Copy tasks only</string>
     <string name="backup_keep_own">Keep them</string>
     <string name="backup_too_new">That backup is from a newer app version; update first.</string>
+    <string name="backup_deferred">This backup comes from a device whose clock was far ahead. Nothing was changed; restore it again later.</string>
     <plurals name="backup_ago_days">
         <item quantity="one">Last backup %1$d day ago</item>
         <item quantity="other">Last backup %1$d days ago</item>

@@ -100,7 +100,7 @@ Reorder (decision 0004):
 Tombstones (decision 0002):
 10. A lower-HLC edit never resurrects a deleted record.
 
-Snapshots (decision 0002; the v1 manual plug path):
+Snapshots (decision 0002; a restored backup takes this path):
 11. `merge(deltas)` equals `merge(snapshot_of(deltas))`, and `local ⊕ latest snapshot` equals
     `local ⊕ folded deltas`.
 

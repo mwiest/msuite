@@ -48,8 +48,8 @@ import com.msuite.todo.resources.pair_confirm_join
 import com.msuite.todo.resources.pair_confirm_title
 import com.msuite.todo.resources.pair_devices
 import com.msuite.todo.resources.pair_join_hint
-import com.msuite.todo.resources.pair_joined_file
 import com.msuite.todo.resources.pair_joined_folder
+import com.msuite.todo.resources.pair_joined_no_sync
 import com.msuite.todo.resources.pair_joined_relay
 import com.msuite.todo.resources.pair_joined_s3
 import com.msuite.todo.resources.pair_joined_unknown
@@ -264,7 +264,7 @@ internal fun JoinPreview.message(): JoinResult = when (this) {
 
 private fun JoinResult.label() = when (this) {
     is JoinResult.Joined -> when (backend) {
-        BackendType.Manual -> Res.string.pair_joined_file
+        BackendType.Manual -> Res.string.pair_joined_no_sync
         BackendType.Folder -> Res.string.pair_joined_folder
         BackendType.Relay -> Res.string.pair_joined_relay
         BackendType.S3 -> Res.string.pair_joined_s3

@@ -12,7 +12,7 @@ import java.io.IOException
 import java.io.InputStream
 
 /**
- * SAF-backed [SnapshotFiles]: the platform half of the manual plug. The shell builds it in
+ * SAF-backed [SnapshotFiles]: the platform half of backup and restore. The shell builds it in
  * `onCreate`, before the activity is started, as `registerForActivityResult` requires. A rotation
  * while a picker is open drops the request (the awaiting coroutine died with the old activity);
  * the settings screen starts every operation from a fresh, unbusy state.

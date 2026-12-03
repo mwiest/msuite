@@ -121,11 +121,11 @@ class SimulatorTest : StringSpec({
         checkAll(PropTestConfig(iterations = 300), arbScenario) { it.check(::ReplicaState) }
     }
 
-    "any schedule converges through a plug on the manual snapshot path (in memory)" {
+    "any schedule converges through a plug on the snapshot path (in memory)" {
         checkAll(PropTestConfig(iterations = 300), arbScenario) { it.checkLayer2(::MemoryState) }
     }
 
-    "the manual snapshot path converges through Replica and SQLite too" {
+    "the snapshot path converges through Replica and SQLite too" {
         checkAll(PropTestConfig(iterations = 150), arbScenario) { it.checkLayer2(::ReplicaState) }
     }
 
