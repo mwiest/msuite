@@ -18,6 +18,14 @@ private fun String.hexBytes(): ByteArray = chunked(2).map { it.toInt(16).toByte(
 private const val INFO = "msuite-batch-v1"
 
 class CryptoTest : StringSpec({
+    "PBKDF2-HMAC-SHA256 matches the published vectors" {
+        val salt = "salt".encodeToByteArray()
+        pbkdf2Sha256("password".encodeToByteArray(), salt, iterations = 1).hex() shouldBe
+            "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"
+        pbkdf2Sha256("password".encodeToByteArray(), salt, iterations = 4096).hex() shouldBe
+            "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a"
+    }
+
     "sha256 matches the known digest of abc" {
         sha256("abc".encodeToByteArray()).hex() shouldBe
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"

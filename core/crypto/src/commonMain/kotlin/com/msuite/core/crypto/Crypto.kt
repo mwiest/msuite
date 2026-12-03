@@ -6,6 +6,7 @@ import dev.whyoleg.cryptography.DelicateCryptographyApi
 import dev.whyoleg.cryptography.algorithms.AES
 import dev.whyoleg.cryptography.algorithms.HKDF
 import dev.whyoleg.cryptography.algorithms.HMAC
+import dev.whyoleg.cryptography.algorithms.PBKDF2
 import dev.whyoleg.cryptography.algorithms.SHA256
 import dev.whyoleg.cryptography.random.CryptographyRandom
 
@@ -38,6 +39,12 @@ suspend fun hkdf(input: ByteArray, salt: ByteArray, info: ByteArray, size: Int =
 /** [hkdf] with a UTF-8 [info] string, the form 0029's domain-separation labels take. */
 suspend fun hkdf(input: ByteArray, salt: ByteArray, info: String, size: Int = SECRET_SIZE): ByteArray =
     hkdf(input, salt, info.encodeToByteArray(), size)
+
+/** PBKDF2-HMAC-SHA256 (decision 0092): a [size]-byte key from [password] over [iterations] rounds. */
+suspend fun pbkdf2Sha256(password: ByteArray, salt: ByteArray, iterations: Int, size: Int = SECRET_SIZE): ByteArray =
+    provider.get(PBKDF2)
+        .secretDerivation(digest = SHA256, iterations = iterations, outputSize = (size * 8).bits, salt = salt)
+        .deriveSecretToByteArray(password)
 
 /** A fresh [size]-byte secret from the platform RNG: a group root or a per-batch salt (0008, 0010). */
 fun randomSecret(size: Int = SECRET_SIZE): ByteArray = CryptographyRandom.nextBytes(size)

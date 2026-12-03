@@ -96,6 +96,16 @@ class Replica private constructor(
     suspend fun mergeRemote(batch: Batch): IngestResult = serialized { mergeLocked(batch, from = null) }
 
     /**
+     * Deletes every cell and merges [batch] in one transaction: a restore that drops this device's
+     * data (decision 0092). The clock keeps its state, so later writes still order after both.
+     */
+    suspend fun replaceWith(batch: Batch): IngestResult = serialized {
+        store.clearCells()
+        ticks.update { it + 1 }
+        mergeLocked(batch, from = null)
+    }
+
+    /**
      * Whether [plug] has listed something for this device before: a batch was ingested from it, or
      * every publish to it was confirmed. A publish not yet listed doesn't count (0077).
      */

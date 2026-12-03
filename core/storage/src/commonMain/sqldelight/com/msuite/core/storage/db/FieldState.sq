@@ -28,3 +28,6 @@ SELECT MAX(hlc) AS hlc FROM field_state;
 
 upsert:
 INSERT OR REPLACE INTO field_state VALUES ?;
+
+deleteAll:
+DELETE FROM field_state;
