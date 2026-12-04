@@ -41,13 +41,13 @@ class IdentityTest : StringSpec({
         val store = MemoryRootStore()
         val identity = StoredIdentity(store)
         identity.root(KEY_GEN_V1).shouldNotBeNull()
-        val group = ByteArray(SECRET_SIZE) { (it + 7).toByte() }
+        val identityRoot = ByteArray(SECRET_SIZE) { (it + 7).toByte() }
 
-        identity.adopt(group)
+        identity.adopt(identityRoot)
 
-        identity.root(KEY_GEN_V1)?.toList() shouldBe group.toList()
-        store.stored?.toList() shouldBe group.toList()
-        StoredIdentity(store).root(KEY_GEN_V1)?.toList() shouldBe group.toList()
+        identity.root(KEY_GEN_V1)?.toList() shouldBe identityRoot.toList()
+        store.stored?.toList() shouldBe identityRoot.toList()
+        StoredIdentity(store).root(KEY_GEN_V1)?.toList() shouldBe identityRoot.toList()
     }
 
     "adopting a root counts as a change" {

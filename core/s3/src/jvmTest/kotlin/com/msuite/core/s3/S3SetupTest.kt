@@ -1,6 +1,6 @@
 package com.msuite.core.s3
 
-import com.msuite.core.crypto.PairingPayload
+import com.msuite.core.crypto.LinkPayload
 import com.msuite.core.crypto.S3Section
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -14,9 +14,9 @@ class S3SetupTest : StringSpec({
         section.credentials().secretAccessKey shouldBe "SECRET"
     }
 
-    "a section pairing accepts but the config rejects is not usable" {
+    "a section the link payload accepts but the config rejects is not usable" {
         val section = S3Section("https://host/path", "auto", "msuite", "", "AKID", "SECRET")
-        PairingPayload.s3Section(section.encode()) shouldBe section
+        LinkPayload.s3Section(section.encode()) shouldBe section
         section.toConfig().shouldBeNull()
     }
 })

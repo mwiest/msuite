@@ -2,7 +2,7 @@ package com.msuite.todo.domain
 
 import com.msuite.core.crypto.BackendType
 import com.msuite.core.crypto.KEY_GEN_V1
-import com.msuite.core.crypto.PairingPayload
+import com.msuite.core.crypto.LinkPayload
 import com.msuite.core.crypto.S3Section
 import com.msuite.core.model.PlugId
 import com.msuite.core.relay.RelayRefusal
@@ -37,7 +37,7 @@ const val TODO_APP_ID = "todo"
 
 private val PROBE_BYTES = "msuite probe".encodeToByteArray()
 
-/** Builds the relay plug for [url] under the group [root]; the shell injects the HTTP engine (0079). */
+/** Builds the relay plug for [url] under the identity's [root]; the shell injects the HTTP engine (0079). */
 fun interface RelayPlugFactory {
     fun create(url: String, root: ByteArray): BackendPlug
 }
@@ -123,7 +123,7 @@ fun isAllowedServerUrl(url: String, allowInsecure: Boolean): Boolean =
  * [TodoSettings]. Polling, flush and status are backend-neutral; a switch stops the old sync before
  * the new one starts. Backup and restore are [BackupActions]' (decision 0093).
  */
-// One facade over the backend lifecycle (choose, join, switch, poll, report), with one options object per backend.
+// One facade over the backend lifecycle (choose, link, switch, poll, report), with one options object per backend.
 @Suppress("TooManyFunctions", "LongParameterList")
 class LiveSyncActions(
     private val replica: Replica,
@@ -169,7 +169,7 @@ class LiveSyncActions(
     fun setBackend(value: SyncBackend) = switchTo(value, restart = false)
 
     /**
-     * Chooses the relay at [url] after listing this group's objects there, then syncs once; a refusal keeps the
+     * Chooses the relay at [url] after listing this identity's objects there, then syncs once; a refusal keeps the
      * current backend.
      */
     suspend fun connectRelay(url: String): RelaySetupError? {
@@ -197,7 +197,7 @@ class LiveSyncActions(
 
     /**
      * Chooses the S3 bucket [backend] with [secret], or the stored secret when [secret] is blank,
-     * after listing this group's objects with them, then syncs once: a refusal keeps the current backend and secret.
+     * after listing this identity's objects with them, then syncs once: a refusal keeps the current backend and secret.
      */
     suspend fun connectS3(backend: SyncBackend.S3, secret: String): S3SetupError? {
         val typed = secret.trim()
@@ -209,7 +209,7 @@ class LiveSyncActions(
         }
     }
 
-    /** Chooses an S3 bucket from a pairing code without listing it: the code came from a working device. */
+    /** Chooses an S3 bucket from a link code without listing it: the code came from a working device. */
     private fun connectS3Unchecked(section: S3Section): Boolean {
         val usable = checkS3(section) == null
         if (usable) commitS3(section.backend(), section.secretAccessKey.trim())
@@ -219,7 +219,7 @@ class LiveSyncActions(
     private fun checkS3(section: S3Section?): S3SetupError? {
         val options = s3
         val wellFormed = section?.toConfig() != null &&
-            PairingPayload.s3Section(section.copy(secretAccessKey = "-").encode()) != null
+            LinkPayload.s3Section(section.copy(secretAccessKey = "-").encode()) != null
         return when {
             options == null || section == null -> S3SetupError.Unsupported
             !wellFormed -> S3SetupError.Invalid
@@ -239,7 +239,7 @@ class LiveSyncActions(
     }
 
     /**
-     * Lists this group's objects through [plug], then writes and deletes a [ProbeKey] there, so a
+     * Lists this identity's objects through [plug], then writes and deletes a [ProbeKey] there, so a
      * key without write or delete rights is refused here; what it threw, or `null` if all worked.
      */
     // Plugs throw platform exceptions (IOException and others), so catch broadly.
@@ -269,17 +269,17 @@ class LiveSyncActions(
     /** Whether the chosen S3 backend lacks its secret (lost with the KeyStore key): Settings asks for it. */
     fun needsS3Secret(): Boolean = settings.syncBackend.value is SyncBackend.S3 && s3?.secrets?.load() == null
 
-    /** What this device's pairing code carries (record 0072); S3 without its secret carries none. */
-    fun pairingBackend(): PairingBackend = when (val chosen = settings.syncBackend.value) {
-        SyncBackend.None -> PairingBackend(BackendType.Manual)
+    /** What this device's link code carries (record 0072); S3 without its secret carries none. */
+    fun linkBackend(): LinkBackend = when (val chosen = settings.syncBackend.value) {
+        SyncBackend.None -> LinkBackend(BackendType.Manual)
 
-        is SyncBackend.Folder -> PairingBackend(BackendType.Folder)
+        is SyncBackend.Folder -> LinkBackend(BackendType.Folder)
 
-        is SyncBackend.Relay -> PairingBackend(BackendType.Relay, chosen.url.encodeToByteArray())
+        is SyncBackend.Relay -> LinkBackend(BackendType.Relay, chosen.url.encodeToByteArray())
 
         is SyncBackend.S3 -> s3?.secrets?.load()
-            ?.let { PairingBackend(BackendType.S3, chosen.section(it).encode()) }
-            ?: PairingBackend(BackendType.Manual)
+            ?.let { LinkBackend(BackendType.S3, chosen.section(it).encode()) }
+            ?: LinkBackend(BackendType.Manual)
     }
 
     private fun switchTo(value: SyncBackend, restart: Boolean) {
@@ -375,26 +375,26 @@ class LiveSyncActions(
     suspend fun groupId(): String? = identity.root(KEY_GEN_V1)?.let { com.msuite.core.sync.groupId(it) }
 
     /**
-     * Applies the backend descriptor of a just-joined group (records 0080, 0085): a relay URL or an
-     * S3 bucket becomes the chosen backend, any other type clears one left from a previous group.
+     * Applies the backend descriptor of a just-linked identity (records 0080, 0085): a relay URL or an
+     * S3 bucket becomes the chosen backend, any other type clears one left from a previous identity.
      */
-    fun applyJoinedBackend(type: BackendType?, section: ByteArray) {
+    fun applyLinkedBackend(type: BackendType?, section: ByteArray) {
         identityChanged()
         if (type == null || !applySwitchedBackend(type, section)) setBackend(SyncBackend.None)
     }
 
     /**
-     * Switches a device already in the group to the relay or bucket a code names. Unlike a join, a
+     * Switches a device already linked to the identity to the relay or bucket a code names. Unlike a link, a
      * section this build refuses keeps the current backend; returns whether it switched.
      */
     fun applySwitchedBackend(type: BackendType, section: ByteArray): Boolean = when (type) {
         BackendType.Relay -> {
-            val url = PairingPayload.relayUrl(section)?.takeIf { isAllowedServerUrl(it, relay.allowInsecure) }
+            val url = LinkPayload.relayUrl(section)?.takeIf { isAllowedServerUrl(it, relay.allowInsecure) }
             url?.let { setBackend(SyncBackend.Relay(it)) }
             url != null
         }
 
-        BackendType.S3 -> PairingPayload.s3Section(section)?.let(::connectS3Unchecked) ?: false
+        BackendType.S3 -> LinkPayload.s3Section(section)?.let(::connectS3Unchecked) ?: false
 
         BackendType.Manual, BackendType.Folder -> false
     }
@@ -475,8 +475,8 @@ fun SyncBackend.Folder.plugId(): PlugId = PlugId("folder:$uri")
 
 fun SyncBackend.Relay.plugId(): PlugId = PlugId("relay:$url")
 
-/** The pairing section for this backend under [secret] (decision 0085). */
+/** The link section for this backend under [secret] (decision 0085). */
 fun SyncBackend.S3.section(secret: String): S3Section = S3Section(endpoint, region, bucket, prefix, accessKeyId, secret)
 
-/** The settings half of a pairing section: everything but the secret. */
+/** The settings half of a link section: everything but the secret. */
 fun S3Section.backend(): SyncBackend.S3 = SyncBackend.S3(endpoint, region, bucket, prefix, accessKeyId)

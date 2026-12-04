@@ -9,7 +9,7 @@ private const val CHECKSUM_BITS = ENTROPY_BITS / 32
 private const val WORD_COUNT = (ENTROPY_BITS + CHECKSUM_BITS) / BITS_PER_WORD
 
 /**
- * The group root as BIP39 words, and back (decision 0011, record 0073). Only BIP39's entropy
+ * The identity's root as BIP39 words, and back (decision 0011, record 0073). Only BIP39's entropy
  * encoding is used, never its PBKDF2 words-to-seed step: the root itself is the secret being
  * carried, so there is no wallet seed to derive and no passphrase to ask for.
  */

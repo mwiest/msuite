@@ -4,9 +4,9 @@ import com.msuite.core.sync.FileStore
 import com.msuite.core.sync.Replica
 import com.msuite.todo.domain.BackupActions
 import com.msuite.todo.domain.IdentityNames
+import com.msuite.todo.domain.LinkActions
 import com.msuite.todo.domain.ListCommands
 import com.msuite.todo.domain.LiveSyncActions
-import com.msuite.todo.domain.PairingActions
 import com.msuite.todo.domain.SnapshotFiles
 import com.msuite.todo.domain.StoredIdentity
 import com.msuite.todo.domain.TaskCommands
@@ -29,10 +29,10 @@ class TodoContainer(
     val states: Flow<TodoState> = replica.todoStates()
     val names = IdentityNames(replica, identity)
     val backup = BackupActions(replica, identity, files, settings, onIdentityChanged = liveSync::identityChanged)
-    val pairing = PairingActions(
+    val linking = LinkActions(
         identity = identity,
-        backend = liveSync::pairingBackend,
-        onJoined = liveSync::applyJoinedBackend,
+        backend = liveSync::linkBackend,
+        onLinked = liveSync::applyLinkedBackend,
         onSwitch = liveSync::applySwitchedBackend,
         onIdentityChanged = liveSync::identityChanged,
         name = names::current,

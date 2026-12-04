@@ -27,18 +27,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.msuite.todo.domain.JoinPreview
-import com.msuite.todo.domain.JoinResult
-import com.msuite.todo.domain.PairingActions
+import com.msuite.todo.domain.LinkActions
+import com.msuite.todo.domain.LinkPreview
+import com.msuite.todo.domain.LinkResult
 import com.msuite.todo.domain.SensitiveClipboard
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.back
 import com.msuite.todo.resources.cancel
 import com.msuite.todo.resources.copy_words
 import com.msuite.todo.resources.ic_arrow_back
-import com.msuite.todo.resources.pair_already
-import com.msuite.todo.resources.pair_confirm_body
-import com.msuite.todo.resources.pair_unsupported
+import com.msuite.todo.resources.link_already
+import com.msuite.todo.resources.link_confirm_body
+import com.msuite.todo.resources.link_unsupported
 import com.msuite.todo.resources.recovery
 import com.msuite.todo.resources.recovery_words_hint
 import com.msuite.todo.resources.restore
@@ -59,12 +59,12 @@ import org.jetbrains.compose.resources.stringResource
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecoveryScreen(pairing: PairingActions, clipboard: SensitiveClipboard, onBack: () -> Unit) {
+fun RecoveryScreen(linking: LinkActions, clipboard: SensitiveClipboard, onBack: () -> Unit) {
     var words by remember { mutableStateOf<List<String>?>(null) }
     var copied by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var pending by remember { mutableStateOf<List<String>?>(null) }
-    var result by remember { mutableStateOf<JoinResult?>(null) }
+    var result by remember { mutableStateOf<LinkResult?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -82,7 +82,7 @@ fun RecoveryScreen(pairing: PairingActions, clipboard: SensitiveClipboard, onBac
     ) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
             WordsSection(words, copied, busy, {
-                scope.launch { words = pairing.words() }
+                scope.launch { words = linking.words() }
             }) {
                 words?.let {
                     clipboard.copy(it.joinToString(" "))
@@ -95,8 +95,8 @@ fun RecoveryScreen(pairing: PairingActions, clipboard: SensitiveClipboard, onBac
                     busy = true
                     result = null
                     val entered = typed.splitWords()
-                    when (val preview = pairing.preview(entered)) {
-                        is JoinPreview.Ready -> pending = entered
+                    when (val preview = linking.preview(entered)) {
+                        is LinkPreview.Ready -> pending = entered
                         else -> result = preview.message()
                     }
                     busy = false
@@ -109,8 +109,8 @@ fun RecoveryScreen(pairing: PairingActions, clipboard: SensitiveClipboard, onBac
         pending = null
         scope.launch {
             busy = true
-            result = pairing.restore(entered)
-            if (result == JoinResult.Restored || result == JoinResult.AlreadyThisGroup) {
+            result = linking.restore(entered)
+            if (result == LinkResult.Restored || result == LinkResult.AlreadyThisIdentity) {
                 // The words were the key: do not leave them on screen.
                 typed = ""
                 words = null
@@ -172,7 +172,7 @@ private fun WordGrid(words: List<String>, modifier: Modifier = Modifier) {
 private fun RestoreSection(
     typed: String,
     busy: Boolean,
-    result: JoinResult?,
+    result: LinkResult?,
     onTyped: (String) -> Unit,
     onRestore: () -> Unit,
 ) {
@@ -197,14 +197,14 @@ private fun RestoreSection(
     }
 }
 
-/** The same data-shared confirmation as QR pairing (decision 0033). */
+/** The same data-shared confirmation as QR linking (decision 0033). */
 @Composable
 private fun ConfirmRestore(entered: List<String>?, onDismiss: () -> Unit, onConfirm: (List<String>) -> Unit) {
     entered ?: return
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.restore_confirm_title)) },
-        text = { Text(stringResource(Res.string.pair_confirm_body)) },
+        text = { Text(stringResource(Res.string.link_confirm_body)) },
         confirmButton = {
             TextButton(onClick = { onConfirm(entered) }) {
                 Text(stringResource(Res.string.restore))
@@ -221,17 +221,17 @@ private fun ConfirmRestore(entered: List<String>?, onDismiss: () -> Unit, onConf
 /** Words are typed in any case and spacing; they are read as BIP39's lowercase English (0073). */
 private fun String.splitWords(): List<String> = trim().split(Regex("\\s+")).filter { it.isNotBlank() }
 
-private fun JoinResult.restoreLabel() = when (this) {
-    JoinResult.Restored -> Res.string.restore_done
+private fun LinkResult.restoreLabel() = when (this) {
+    LinkResult.Restored -> Res.string.restore_done
 
-    JoinResult.AlreadyThisGroup -> Res.string.pair_already
+    LinkResult.AlreadyThisIdentity -> Res.string.link_already
 
-    JoinResult.Unreadable -> Res.string.restore_unreadable
+    LinkResult.Unreadable -> Res.string.restore_unreadable
 
-    JoinResult.UnsupportedKeyGen -> Res.string.pair_unsupported
+    LinkResult.UnsupportedKeyGen -> Res.string.link_unsupported
 
     // Words never carry a backend; kept for exhaustiveness.
-    is JoinResult.Joined, is JoinResult.SwitchedBackend -> Res.string.restore_done
+    is LinkResult.Linked, is LinkResult.SwitchedBackend -> Res.string.restore_done
 }
 
 private const val COLUMNS = 2

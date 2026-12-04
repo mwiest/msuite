@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only pairing scans; the app installs and works without a camera. -->
+    <!-- Only linking scans; the app installs and works without a camera. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- The relay plug (plan v1 step 9). -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -38,7 +38,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".PairingScanActivity"
+            android:name=".LinkScanActivity"
             android:exported="false"
             android:screenOrientation="fullSensor"
             android:theme="@style/Theme.Todo" />

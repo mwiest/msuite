@@ -44,8 +44,8 @@ import com.msuite.todo.resources.folder_sync_configured
 import com.msuite.todo.resources.folder_sync_failing
 import com.msuite.todo.resources.relay_forbidden
 import com.msuite.todo.resources.relay_full
-import com.msuite.todo.resources.relay_group_id
-import com.msuite.todo.resources.relay_group_id_hint
+import com.msuite.todo.resources.relay_identity_id
+import com.msuite.todo.resources.relay_identity_id_hint
 import com.msuite.todo.resources.relay_looks_empty
 import com.msuite.todo.resources.relay_probe_unreachable
 import com.msuite.todo.resources.relay_save
@@ -320,12 +320,12 @@ private fun RelayDetails(
     }
     if (groupId != null) {
         Text(
-            stringResource(Res.string.relay_group_id, groupId),
+            stringResource(Res.string.relay_identity_id, groupId),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 8.dp),
         )
         Text(
-            stringResource(Res.string.relay_group_id_hint),
+            stringResource(Res.string.relay_identity_id_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -22,9 +22,9 @@ in `apps/todo`; the crypto primitives, the batch envelope and the object-key gra
 | `core/relay` | KMP (android, jvm) | The relay wire contract shared with `server/`, and the plug that talks to it (decision 0079) | `RelayApi` paths/headers/status codes, `relayToken`, `RelayPlug`/`RelayRefused` |
 | `core/s3` | KMP (android, jvm) | The S3-compatible object-storage plug (decisions 0084, 0087) | `SigV4` request signing (decision 0084), `S3Credentials`, `S3Config`, `S3Plug`/`S3Refused` (see Sync → S3) |
 | `core/sync-testing` | Kotlin/JVM library, used by tests only | The multi-device simulator harness (decision 0057) | `Cluster`, `SimDevice`, `NetStep`, `SimState` (`MemoryState`, `ReplicaState`), `SimStore` (`BatchStore`, `PlugStore`, `EnvelopePlugStore`) with `Fetch`, `MemoryPlug`, `assertPlugContract`, `TestClock` |
-| `core/crypto` | KMP (android, jvm) | Root secret, per-batch HKDF into AES-256-GCM, QR pairing payload, BIP39 recovery (cryptography-kotlin, decision 0010) | `sha256`, `hmacSha256`, `hkdf`, `pbkdf2Sha256`, `randomSecret`, `AesGcm`, the `BatchEnvelope` (the primitives and envelope of decisions 0010, 0070) and `PairingPayload`/`BackendType` (record 0072) with `S3Section` (record 0085), `RecoveryWords` over `BIP39_ENGLISH` (record 0073) and `BackupFile` (decisions 0092, 0093) |
+| `core/crypto` | KMP (android, jvm) | Root secret, per-batch HKDF into AES-256-GCM, QR link payload, BIP39 recovery (cryptography-kotlin, decision 0010) | `sha256`, `hmacSha256`, `hkdf`, `pbkdf2Sha256`, `randomSecret`, `AesGcm`, the `BatchEnvelope` (the primitives and envelope of decisions 0010, 0070) and `LinkPayload`/`BackendType` (record 0072) with `S3Section` (record 0085), `RecoveryWords` over `BIP39_ENGLISH` (record 0073) and `BackupFile` (decisions 0092, 0093) |
 | `core/design` | Compose Multiplatform (android only for now, source in `commonMain`) | Material 3 theme and shared components (decision 0018) | `MsuiteTheme` wrapping `MaterialTheme` with the logo's palette: teal at hue 195 (#3D7A8F, #BDD4DB) and anthracite greys (#474747), or a scheme passed in (the wallpaper's) |
-| `apps/todo/domain` | KMP (android, jvm), no Compose, package `com.msuite.todo.domain` | ToDo logic: IDs, record types and fields, the projection over `field_state`, read-time rules, commands (decision 0051) | `TodoIds`, `TodoTypes`, `TodoFields`, `projectTodos()`, `todoStates()`, `toPickerMillis()`, `TodoSettings`/`SyncBackend` (none, folder, relay, S3 without its secret)/`RememberedBackends`, `ListCommands`, `TaskCommands`, `BackupActions`/`BackupPick`/`BackupCheck`/`passwordProblem()`, `LiveSyncActions`/`SyncStatus`, `syncSummary()`/`SyncSummary`, `SnapshotFiles`, `StoredIdentity` (its `changes` count adoptions), `IdentityNames` (the name, decision 0095), `RootStore`, `SecretStore` (the S3 secret, never in `TodoSettings`), `PairingActions`/`JoinResult`/`JoinPreview`, `QrCodes`/`QrMatrix` |
+| `apps/todo/domain` | KMP (android, jvm), no Compose, package `com.msuite.todo.domain` | ToDo logic: IDs, record types and fields, the projection over `field_state`, read-time rules, commands (decision 0051) | `TodoIds`, `TodoTypes`, `TodoFields`, `projectTodos()`, `todoStates()`, `toPickerMillis()`, `TodoSettings`/`SyncBackend` (none, folder, relay, S3 without its secret)/`RememberedBackends`, `ListCommands`, `TaskCommands`, `BackupActions`/`BackupPick`/`BackupCheck`/`passwordProblem()`, `LiveSyncActions`/`SyncStatus`, `syncSummary()`/`SyncSummary`, `SnapshotFiles`, `StoredIdentity` (its `changes` count adoptions), `IdentityNames` (the name, decision 0095), `RootStore`, `SecretStore` (the S3 secret, never in `TodoSettings`), `LinkActions`/`LinkResult`/`LinkPreview`, `QrCodes`/`QrMatrix` |
 | `apps/todo/shared` | Compose Multiplatform (android only for now, source in `commonMain`), package `com.msuite.todo` | The ToDo UI: screens and composition root (decisions 0019, 0037, 0051) | `TodoApp(replica, settings, version, shell, identity)` creates "My Tasks" if missing; `ShellServices` holds the platform halves (SAF picker, QR codes, clipboard, the wallpaper's color schemes on Android 12+); `TodoContainer` wires the commands and `todoStates()`; `TasksScreen`, `TaskEditorSheet`, `ListMenu` and the list dialogs, `SettingsScreen` (the list, `SettingsScaffold`, `SettingsRow`; see ToDo app wiring and UI), `SettingsPages` (Sync, Design), `BackupScreen` and `BackupDialogs` (save, restore, the password and merge-or-drop dialogs), `AboutScreen`, `SyncBackendSection` (off/folder/relay/S3, the S3 form in `S3Details`, the status card in `SyncStatusCard`), `IdentityScreen` (the name and its dialog, the two link rows), `LinkScreens` (`LinkDeviceScreen` shows the code, `LinkToIdentityScreen` scans one), `RecoveryScreen` (words, copy and restore) |
 | `apps/todo/android` | Android application `com.msuite.todo` | Thin shell: `MainActivity`, manifest, resources, Android-only implementations (decision 0037) | `TodoApplication` opens the one `Replica`, the `TodoSettings`, the `StoredIdentity` over `KeyStoreRootStore`, the S3 secret in `KeyStoreSecretStore` (both sit on `KeyStoreSealedFile`, one file each under the same KeyStore key), the app-scoped clipboard timer and the one OkHttp client the relay and S3 plugs share; `MainActivity` builds the relay and S3 plug factories into `LiveSyncActions` and calls `TodoApp`; `SafSnapshotFiles` (SAF), `ZxingQrCodes` (record 0074: encoder and camera scanner) and `AndroidSensitiveClipboard` (decision 0041); backup off (decision 0060) |
 | `server` | Kotlin/JVM application | The dumb relay, a Ktor CIO binary (decision 0017) | `BlobStore` over a data directory, `relayModule` with the `/v1` routes and `/health`, `RelayConfig` from `MSUITE_RELAY_*`, `main` starting CIO |
@@ -169,7 +169,7 @@ edit checks that its ID is a record of the right type (hidden ones included) and
 ### ToDo app wiring and UI
 
 The shell's `TodoApplication` is the composition root: one `Replica` per process on `todo.db`
-(decisions 0050, 0058), `TodoSettings` on `SharedPreferences` (decision 0064) and the group root as
+(decisions 0050, 0058), `TodoSettings` on `SharedPreferences` (decision 0064) and the identity's root as
 a `StoredIdentity` over `KeyStoreRootStore` (decision 0039); `MainActivity`
 passes all to `TodoApp` and sets the system bar style from the theme. In `shared`, `TodoContainer`
 holds the commands and `todoStates()`; screens launch commands in their own scope, and the replica
@@ -252,7 +252,7 @@ files in, create-only, and deletes the twin.
 | Object storage (S3, R2, B2, MinIO) | an object | a key prefix | native | `If-None-Match: *` | `ListObjectsV2(prefix)` |
 | Relay | a file on disk | nested directories | relay does temp + rename | relay rejects existing names and checks the hash | relay lists the namespace |
 
-The manual plug (decision 0066) is gone; a backup (`Identity, pairing and recovery`) is the one
+The manual plug (decision 0066) is gone; a backup (`Identity, linking and recovery`) is the one
 snapshot file left, and restoring it merges `local ⊕ snapshot` through the same reducer. The live
 plugs implement `BackendPlug`; the
 multi-object keys are first used at runtime by the synced-folder plug, the v1 milestone (decision
@@ -303,7 +303,7 @@ writer's objects:
   (`acceptEmpty`; decision 0082). A lost SAF grant reads exactly like that.
 
 Steady state publishes deltas, coarsely batched (per idle period, not per edit); snapshots are for
-joins (0033) and the periodic compaction of 0002.
+links (0033) and the periodic compaction of 0002.
 
 ### Relay
 
@@ -343,7 +343,7 @@ credentials, access denied, a missing bucket, a wrong region (`AuthorizationHead
 `PermanentRedirect`, R2's `InvalidRegionName`) and clock skew (`RequestTimeTooSkewed`), and to
 `IOException` otherwise. Tests run against `FakeS3`, an in-memory bucket behind Ktor's
 `MockEngine` that re-checks each signature from the URL it received. `S3Section.toConfig()` turns a
-pairing section into an `S3Config`, or `null` where the config's stricter check refuses it.
+link section into an `S3Config`, or `null` where the config's stricter check refuses it.
 
 In the ToDo app, `connectRelay(url)` and `connectS3(...)` both check the new settings before saving
 them (decision 0086): list the group's prefix, put a `ProbeKey` object there and delete it. A relay
@@ -363,13 +363,13 @@ prefix), and `startSyncIfConfigured` (on app start and after every switch) runs
 `Replica.forgetAllBut` with the remembered destinations' IDs, so a replaced destination's rows go
 and a remembered one resumes where it left off. Without a readable secret (the KeyStore key was
 lost) the backend stays chosen but doesn't sync, and `needsS3Secret()` lets Settings ask for it.
-`pairingBackend()` builds the device's QR descriptor, with the S3 section and its secret; S3
-without a secret shows as `manual`. A scanned S3 code joins or switches with the same checks but no listing (the code comes
-from a working device, and a join must not need the network), and a code of the device's own group naming another bucket is offered as a switch
-(`JoinPreview.SwitchBackend(type, target)`). Refusals reach `SyncStatus.s3Refused`, which Settings
+`linkBackend()` builds the device's QR descriptor, with the S3 section and its secret; S3
+without a secret shows as `manual`. A scanned S3 code links or switches with the same checks but no listing (the code comes
+from a working device, and a link must not need the network), and a code of the device's own identity naming another bucket is offered as a switch
+(`LinkPreview.SwitchBackend(type, target)`). Refusals reach `SyncStatus.s3Refused`, which Settings
 maps to one message each. The plug ID is `s3:{endpoint}/{bucket}/{prefix}`.
 
-## Identity, pairing and recovery
+## Identity, linking and recovery
 
 - Identity is one 256-bit symmetric root secret (decision 0008), sourced behind
   `IdentityProvider` / `SyncConfig`: local key generation in v1, a sibling app later (federation,
@@ -378,8 +378,8 @@ maps to one message each. The plug ID is `s3:{endpoint}/{bucket}/{prefix}`.
   root derives (`identityRecordId`, `HKDF-SHA256(root, "msuite-identity-record-v1")`, decision
   0095). It has no `TYPE`, syncs like any cell, and a device that links elsewhere leaves its old
   name under the old ID. Empty means unnamed.
-- Pairing: one QR code carrying the root, the identity's name and the group's backend descriptor
-  (decisions 0072, 0095; code: `PairingPayload`). Recovery: the root as BIP39 words, QR or file (decision 0011); the words are
+- Linking: one QR code carrying the root, the identity's name and the identity's backend descriptor
+  (decisions 0072, 0095; code: `LinkPayload`). Recovery: the root as BIP39 words, QR or file (decision 0011); the words are
   BIP39's English list, 24 of them for the 256-bit root (record 0073; code: `RecoveryWords`).
 
 ```
@@ -394,23 +394,22 @@ build that doesn't know the backend type still reads the root and the name, and 
 (0, the snapshot file, nothing to carry), `folder` (1, no config: a folder is picked per device,
 0072), `relay` (2, the section is the relay URL in UTF-8, record 0080) and `s3` (3, the section is
 an `S3Section` in ProtoBuf: endpoint, region, bucket, prefix, access key ID and secret, record
-0085). A joining device preselects the relay or bucket it reads; a release build ignores an
+0085). A linking device preselects the relay or bucket it reads; a release build ignores an
 `http://` URL or endpoint (0079).
 There is no salt — the same root and backend always produce the same QR.
-- In the UI (code: `LinkScreens` and `QrCodes`; the UI says "link" and "identity" where the code
-  says "pair" and "group"): a device shows its code on demand and never
-  stores it; the other scans it with zxing-android-embedded's camera in its own `PairingScanActivity`
+- In the UI (code: `LinkScreens` and `QrCodes`): a device shows its code on demand and never
+  stores it; the other scans it with zxing-android-embedded's camera in its own `LinkScanActivity`
   behind the domain seam (record 0074),
   reads the payload without adopting it, confirms that its lists and tasks will be shared, naming
   the identity (0033, 0095),
-  and then adopts the root. The join message names the group's transport in words. A code or word
-  list that is already this device's own is reported as already in the group, and changes nothing,
+  and then adopts the root. The link message names the identity's transport in words. A code or word
+  list that is already this device's own is reported as already linked to the identity, and changes nothing,
   unless the code names a relay other than this device's backend: then the UI offers to switch to
-  it (`JoinPreview.SwitchBackend`); a URL this build refuses keeps the current backend. Folder and
+  it (`LinkPreview.SwitchBackend`); a URL this build refuses keeps the current backend. Folder and
   manual codes carry no setup, so they never offer a switch.
-- A joining device keeps its data: it switches to the group's root and keeps its `deviceId`
-  (decision 0033; code: `StoredIdentity.adopt` and `PairingActions` in `apps/todo/domain`, the one
-  place a scanned QR and typed words both end). Pairing moves the key only; the data reaches the
+- A linking device keeps its data: it switches to the identity's root and keeps its `deviceId`
+  (decision 0033; code: `StoredIdentity.adopt` and `LinkActions` in `apps/todo/domain`, the one
+  place a scanned QR and typed words both end). Linking moves the key only; the data reaches the
   other devices through the chosen backend, or by hand as a backup file (decision 0094).
 - Every adopt (a scanned QR, typed words, a backup that switches) ends in
   `LiveSyncActions.identityChanged()`: sync stops, every plug's bookkeeping is forgotten, and sync

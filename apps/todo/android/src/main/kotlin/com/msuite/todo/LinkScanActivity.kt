@@ -17,7 +17,7 @@ import kotlin.math.min
  * bars, with a square frame in both orientations. Its own `CaptureActivity` sizes the frame from
  * the preview (a wide strip in landscape) and draws its hint under the navigation bar.
  */
-class PairingScanActivity : Activity() {
+class LinkScanActivity : Activity() {
     private lateinit var capture: CaptureManager
     private lateinit var scanner: DecoratedBarcodeView
 

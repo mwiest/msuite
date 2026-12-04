@@ -2,7 +2,7 @@ package com.msuite.todo.domain
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.msuite.core.crypto.BackendType
-import com.msuite.core.crypto.PairingPayload
+import com.msuite.core.crypto.LinkPayload
 import com.msuite.core.crypto.S3Section
 import com.msuite.core.model.DeviceId
 import com.msuite.core.s3.S3Config
@@ -173,15 +173,15 @@ class S3SyncTest : StringSpec({
         }
     }
 
-    "a joined S3 code becomes the backend with its secret; an unusable one clears the backend" {
+    "a linked S3 code becomes the backend with its secret; an unusable one clears the backend" {
         coroutineScope {
             val f = Fixture(this)
             val section = S3Section(backend.endpoint, "auto", "msuite", "todo", "AKID", "QRSECRET")
-            f.live.applyJoinedBackend(BackendType.S3, section.encode())
+            f.live.applyLinkedBackend(BackendType.S3, section.encode())
             f.live.backend.value shouldBe backend
             f.secrets.stored shouldBe "QRSECRET"
 
-            f.live.applyJoinedBackend(BackendType.S3, section.copy(endpoint = "http://minio.lan").encode())
+            f.live.applyLinkedBackend(BackendType.S3, section.copy(endpoint = "http://minio.lan").encode())
             f.live.backend.value shouldBe SyncBackend.None
             f.secrets.stored shouldBe "QRSECRET"
 
@@ -197,13 +197,13 @@ class S3SyncTest : StringSpec({
         coroutineScope {
             val f = Fixture(this)
             f.live.connectS3(backend, "SECRET").shouldBeNull()
-            val shown = f.live.pairingBackend()
+            val shown = f.live.linkBackend()
             shown.type shouldBe BackendType.S3
-            PairingPayload.s3Section(shown.section) shouldBe
+            LinkPayload.s3Section(shown.section) shouldBe
                 S3Section(backend.endpoint, "auto", "msuite", "todo", "AKID", "SECRET")
 
             f.secrets.clear()
-            f.live.pairingBackend().type shouldBe BackendType.Manual
+            f.live.linkBackend().type shouldBe BackendType.Manual
             f.live.setBackend(SyncBackend.None)
         }
     }
@@ -244,11 +244,11 @@ class S3SyncTest : StringSpec({
         }
     }
 
-    "a joined code needs no reachable bucket" {
+    "a linked code needs no reachable bucket" {
         coroutineScope {
             val f = Fixture(this, factory = RecordingFactory(IOException("offline")))
             val section = S3Section(backend.endpoint, "auto", "msuite", "todo", "AKID", "QRSECRET")
-            f.live.applyJoinedBackend(BackendType.S3, section.encode())
+            f.live.applyLinkedBackend(BackendType.S3, section.encode())
             f.live.backend.value shouldBe backend
             f.secrets.stored shouldBe "QRSECRET"
             f.live.setBackend(SyncBackend.None)

@@ -36,11 +36,11 @@ private fun Int.bigEndian(): ByteArray = ByteArray(4) { (this ushr (8 * (3 - it)
 
 private fun ByteArray.hex(): String = joinToString("") { it.toUByte().toString(16).padStart(2, '0') }
 
-class PairingPayloadTest : StringSpec({
+class LinkPayloadTest : StringSpec({
     "a payload round-trips" {
-        val bytes = PairingPayload.build(KEY_GEN, root(), BackendType.Manual)
+        val bytes = LinkPayload.build(KEY_GEN, root(), BackendType.Manual)
         bytes.size shouldBe PAYLOAD_BYTES
-        val parsed = PairingPayload.parse(bytes)
+        val parsed = LinkPayload.parse(bytes)
         parsed?.keyGen shouldBe KEY_GEN
         parsed?.root?.hex() shouldBe root().hex()
         parsed?.backendType shouldBe BackendType.Manual.id
@@ -51,8 +51,8 @@ class PairingPayloadTest : StringSpec({
 
     "a name round-trips, in any script" {
         listOf("Marc", "Familie Müller", "家族 👪").forEach { name ->
-            val bytes = PairingPayload.build(KEY_GEN, root(), BackendType.Folder, name = name)
-            val parsed = PairingPayload.parse(bytes).shouldNotBeNull()
+            val bytes = LinkPayload.build(KEY_GEN, root(), BackendType.Folder, name = name)
+            val parsed = LinkPayload.parse(bytes).shouldNotBeNull()
             parsed.name shouldBe name
             parsed.root.hex() shouldBe root().hex()
             parsed.backend shouldBe BackendType.Folder
@@ -61,40 +61,40 @@ class PairingPayloadTest : StringSpec({
 
     "a name and a backend section are told apart" {
         val url = "https://relay.example"
-        val bytes = PairingPayload.build(KEY_GEN, root(), BackendType.Relay, url.encodeToByteArray(), name = "Marc")
-        val parsed = PairingPayload.parse(bytes).shouldNotBeNull()
+        val bytes = LinkPayload.build(KEY_GEN, root(), BackendType.Relay, url.encodeToByteArray(), name = "Marc")
+        val parsed = LinkPayload.parse(bytes).shouldNotBeNull()
         parsed.name shouldBe "Marc"
-        PairingPayload.relayUrl(parsed.backendSection) shouldBe url
+        LinkPayload.relayUrl(parsed.backendSection) shouldBe url
     }
 
     "a format-1 code still reads, unnamed" {
-        val parsed = PairingPayload.parse(payloadV1(BackendType.Relay.id.toByte(), "https://r".encodeToByteArray()))
+        val parsed = LinkPayload.parse(payloadV1(BackendType.Relay.id.toByte(), "https://r".encodeToByteArray()))
             .shouldNotBeNull()
         parsed.root.hex() shouldBe root().hex()
         parsed.name shouldBe ""
-        PairingPayload.relayUrl(parsed.backendSection) shouldBe "https://r"
+        LinkPayload.relayUrl(parsed.backendSection) shouldBe "https://r"
     }
 
     "a name longer than 255 UTF-8 bytes is refused" {
-        PairingPayload.build(KEY_GEN, root(), BackendType.Manual, name = "a".repeat(255)).shouldNotBeNull()
+        LinkPayload.build(KEY_GEN, root(), BackendType.Manual, name = "a".repeat(255)).shouldNotBeNull()
         shouldThrow<IllegalArgumentException> {
-            PairingPayload.build(KEY_GEN, root(), BackendType.Manual, name = "ü".repeat(128))
+            LinkPayload.build(KEY_GEN, root(), BackendType.Manual, name = "ü".repeat(128))
         }
     }
 
     "a name that isn't UTF-8 or runs past the payload is rejected" {
-        PairingPayload.parse(payload(name = byteArrayOf(0xC3.toByte()))) shouldBe null
+        LinkPayload.parse(payload(name = byteArrayOf(0xC3.toByte()))) shouldBe null
         val prefix = byteArrayOf(2) + KEY_GEN.bigEndian() + root() + byteArrayOf(10) + "ab".encodeToByteArray()
-        PairingPayload.parse(prefix + prefix.checksum()) shouldBe null
+        LinkPayload.parse(prefix + prefix.checksum()) shouldBe null
     }
 
     "the same root and backend always give the same QR bytes" {
-        PairingPayload.build(KEY_GEN, root(), BackendType.Manual).hex() shouldBe
-            PairingPayload.build(KEY_GEN, root(), BackendType.Manual).hex()
+        LinkPayload.build(KEY_GEN, root(), BackendType.Manual).hex() shouldBe
+            LinkPayload.build(KEY_GEN, root(), BackendType.Manual).hex()
     }
 
     "the layout is pinned" {
-        PairingPayload.build(KEY_GEN, root(), BackendType.Folder, name = "Mé").hex() shouldBe
+        LinkPayload.build(KEY_GEN, root(), BackendType.Folder, name = "Mé").hex() shouldBe
             "02" + // payload format
             "00000001" + // keyGen
             "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" + // root
@@ -104,12 +104,12 @@ class PairingPayloadTest : StringSpec({
     }
 
     "every single-bit flip is rejected" {
-        val bytes = PairingPayload.build(KEY_GEN, root(), BackendType.Manual)
+        val bytes = LinkPayload.build(KEY_GEN, root(), BackendType.Manual)
         for (index in bytes.indices) {
             for (bit in 0 until 8) {
                 val flipped = bytes.copyOf()
                 flipped[index] = (flipped[index].toInt() xor (1 shl bit)).toByte()
-                PairingPayload.parse(flipped) shouldBe null
+                LinkPayload.parse(flipped) shouldBe null
             }
         }
     }
@@ -117,11 +117,11 @@ class PairingPayloadTest : StringSpec({
     "a well-checksummed payload from a newer format is rejected, not misread" {
         val prefix = payload().copyOfRange(0, PAYLOAD_BYTES - CHECKSUM_BYTES)
         prefix[0] = 3
-        PairingPayload.parse(prefix + prefix.checksum()) shouldBe null
+        LinkPayload.parse(prefix + prefix.checksum()) shouldBe null
     }
 
     "an unknown backend type still yields the identity" {
-        val parsed = PairingPayload.parse(payload(backendType = 200.toByte(), section = byteArrayOf(1, 2, 3)))
+        val parsed = LinkPayload.parse(payload(backendType = 200.toByte(), section = byteArrayOf(1, 2, 3)))
         parsed?.keyGen shouldBe KEY_GEN
         parsed?.root?.hex() shouldBe root().hex()
         parsed?.backendType shouldBe 200
@@ -130,31 +130,31 @@ class PairingPayloadTest : StringSpec({
     }
 
     "an unknown backend type still yields the name" {
-        PairingPayload.parse(payload(name = "Marc".encodeToByteArray(), backendType = 200.toByte()))?.name shouldBe
+        LinkPayload.parse(payload(name = "Marc".encodeToByteArray(), backendType = 200.toByte()))?.name shouldBe
             "Marc"
     }
 
     "a relay payload round-trips its URL in the section" {
         val url = "https://relay.example/msuite"
-        val bytes = PairingPayload.build(KEY_GEN, root(), BackendType.Relay, url.encodeToByteArray())
-        val parsed = PairingPayload.parse(bytes).shouldNotBeNull()
+        val bytes = LinkPayload.build(KEY_GEN, root(), BackendType.Relay, url.encodeToByteArray())
+        val parsed = LinkPayload.parse(bytes).shouldNotBeNull()
 
         parsed.backend shouldBe BackendType.Relay
         parsed.backendSection.decodeToString() shouldBe url
-        PairingPayload.relayUrl(parsed.backendSection) shouldBe url
+        LinkPayload.relayUrl(parsed.backendSection) shouldBe url
     }
 
     "a relay section that isn't a URL is refused" {
         shouldThrow<IllegalArgumentException> {
-            PairingPayload.build(KEY_GEN, root(), BackendType.Relay, "not a url".encodeToByteArray())
+            LinkPayload.build(KEY_GEN, root(), BackendType.Relay, "not a url".encodeToByteArray())
         }
         shouldThrow<IllegalArgumentException> {
-            PairingPayload.build(KEY_GEN, root(), BackendType.Relay)
+            LinkPayload.build(KEY_GEN, root(), BackendType.Relay)
         }
-        PairingPayload.parse(
+        LinkPayload.parse(
             payload(backendType = BackendType.Relay.id.toByte(), section = "ftp://relay".encodeToByteArray()),
         ) shouldBe null
-        PairingPayload.parse(payload(backendType = BackendType.Relay.id.toByte())) shouldBe null
+        LinkPayload.parse(payload(backendType = BackendType.Relay.id.toByte())) shouldBe null
     }
 
     "an S3 payload round-trips its section" {
@@ -166,11 +166,11 @@ class PairingPayloadTest : StringSpec({
             accessKeyId = "a".repeat(32),
             secretAccessKey = "b".repeat(64),
         )
-        val bytes = PairingPayload.build(KEY_GEN, root(), BackendType.S3, section.encode())
-        val parsed = PairingPayload.parse(bytes).shouldNotBeNull()
+        val bytes = LinkPayload.build(KEY_GEN, root(), BackendType.S3, section.encode())
+        val parsed = LinkPayload.parse(bytes).shouldNotBeNull()
 
         parsed.backend shouldBe BackendType.S3
-        PairingPayload.s3Section(parsed.backendSection) shouldBe section
+        LinkPayload.s3Section(parsed.backendSection) shouldBe section
     }
 
     "the S3 section's field numbers are pinned" {
@@ -187,7 +187,7 @@ class PairingPayloadTest : StringSpec({
 
     "an S3 section from a newer build with an extra field still reads" {
         val section = S3Section("https://e", "r", "b", "", "AK", "SK")
-        PairingPayload.s3Section(section.encode() + byteArrayOf(0x3a, 1, 'x'.code.toByte())) shouldBe section
+        LinkPayload.s3Section(section.encode() + byteArrayOf(0x3a, 1, 'x'.code.toByte())) shouldBe section
     }
 
     "an S3 section that isn't usable is refused" {
@@ -201,9 +201,9 @@ class PairingPayloadTest : StringSpec({
             S3Section("https://e", "r", "b", "", "AK", "").encode(),
         )
         bad.forEach { section ->
-            PairingPayload.s3Section(section) shouldBe null
-            shouldThrow<IllegalArgumentException> { PairingPayload.build(KEY_GEN, root(), BackendType.S3, section) }
-            PairingPayload.parse(payload(backendType = BackendType.S3.id.toByte(), section = section)) shouldBe null
+            LinkPayload.s3Section(section) shouldBe null
+            shouldThrow<IllegalArgumentException> { LinkPayload.build(KEY_GEN, root(), BackendType.S3, section) }
+            LinkPayload.parse(payload(backendType = BackendType.S3.id.toByte(), section = section)) shouldBe null
         }
     }
 
@@ -213,28 +213,28 @@ class PairingPayloadTest : StringSpec({
 
     "a type without a section refuses one" {
         shouldThrow<IllegalArgumentException> {
-            PairingPayload.build(KEY_GEN, root(), BackendType.Manual, byteArrayOf(1))
+            LinkPayload.build(KEY_GEN, root(), BackendType.Manual, byteArrayOf(1))
         }
         shouldThrow<IllegalArgumentException> {
-            PairingPayload.build(KEY_GEN, root(), BackendType.Folder, byteArrayOf(1))
+            LinkPayload.build(KEY_GEN, root(), BackendType.Folder, byteArrayOf(1))
         }
     }
 
     "a known backend type with a section it doesn't have is rejected" {
-        PairingPayload.parse(payload(backendType = BackendType.Manual.id.toByte(), section = byteArrayOf(1))) shouldBe
+        LinkPayload.parse(payload(backendType = BackendType.Manual.id.toByte(), section = byteArrayOf(1))) shouldBe
             null
     }
 
     "bytes that aren't a payload are rejected" {
-        PairingPayload.parse(ByteArray(0)) shouldBe null
-        PairingPayload.parse(ByteArray(41)) shouldBe null
-        PairingPayload.parse(ByteArray(42)) shouldBe null
-        PairingPayload.parse("https://example.com/".encodeToByteArray()) shouldBe null
+        LinkPayload.parse(ByteArray(0)) shouldBe null
+        LinkPayload.parse(ByteArray(41)) shouldBe null
+        LinkPayload.parse(ByteArray(42)) shouldBe null
+        LinkPayload.parse("https://example.com/".encodeToByteArray()) shouldBe null
     }
 
     "build refuses a negative keyGen and a root that isn't 256 bits" {
-        shouldThrow<IllegalArgumentException> { PairingPayload.build(-1, root(), BackendType.Manual) }
-        shouldThrow<IllegalArgumentException> { PairingPayload.build(KEY_GEN, ByteArray(16), BackendType.Manual) }
+        shouldThrow<IllegalArgumentException> { LinkPayload.build(-1, root(), BackendType.Manual) }
+        shouldThrow<IllegalArgumentException> { LinkPayload.build(KEY_GEN, ByteArray(16), BackendType.Manual) }
     }
 })
 

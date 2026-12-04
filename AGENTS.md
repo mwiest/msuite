@@ -126,7 +126,7 @@ describe work in flight, git holds history.
 | `AGENTS.md` (`CLAUDE.md` imports it) | Basics: overview, stack, build, rules, invariants, this map |
 | `README.md` | Public front page |
 | `docs/product.md` | What msuite is and what the apps do today |
-| `docs/architecture.md` | Modules, build, the sync design, identity and pairing |
+| `docs/architecture.md` | Modules, build, the sync design, identity and linking |
 | `docs/testing.md` | Test commands, the merge/HLC simulator and its invariants |
 | `docs/roadmap.md` | Upcoming work, one line each, linking to its plan |
 | `docs/decisions/` | One decision per file (`NNNN-slug.md`, see `_template.md`); never edited, only replaced. 0001 to 0015 were OQ-1 to OQ-15 |

@@ -21,10 +21,10 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.yield
 import java.util.Properties
 
-private val group = ByteArray(SECRET_SIZE) { it.toByte() }
+private val identityRoot = ByteArray(SECRET_SIZE) { it.toByte() }
 private val other = ByteArray(SECRET_SIZE) { (it + 9).toByte() }
 
-private class NamedDevice(root: ByteArray = group) {
+private class NamedDevice(root: ByteArray = identityRoot) {
     val replica = Replica(
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), LocalStore.Schema),
         DeviceId(1),
@@ -44,7 +44,7 @@ class IdentityNameTest : StringSpec({
         device.names.rename("  Marc ")
 
         device.names.current() shouldBe "Marc"
-        val cell = device.replica.cells(identityRecordId(group)).single()
+        val cell = device.replica.cells(identityRecordId(identityRoot)).single()
         cell.key.fieldId shouldBe CoreFields.NAME
         ValueCodec.decode(cell.value) shouldBe Value.Text("Marc")
     }

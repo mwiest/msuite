@@ -229,7 +229,7 @@ class LiveSyncActionsTest : StringSpec({
         isAllowedServerUrl("relay.example", allowInsecure = true) shouldBe false
     }
 
-    "a joined relay URL becomes the chosen backend" {
+    "a linked relay URL becomes the chosen backend" {
         val settings = TodoSettings(MapSettings())
         coroutineScope {
             val live = LiveSyncActions(
@@ -242,17 +242,17 @@ class LiveSyncActionsTest : StringSpec({
                 relay = RelayOptions(plugFactory = { _, _ -> CountingPlug() }),
             )
 
-            live.applyJoinedBackend(BackendType.Relay, "https://relay.example".encodeToByteArray())
+            live.applyLinkedBackend(BackendType.Relay, "https://relay.example".encodeToByteArray())
             yield()
             live.backend.value shouldBe SyncBackend.Relay("https://relay.example")
 
-            live.applyJoinedBackend(BackendType.Relay, "http://relay.example".encodeToByteArray())
+            live.applyLinkedBackend(BackendType.Relay, "http://relay.example".encodeToByteArray())
             live.backend.value shouldBe SyncBackend.None
 
             live.applySwitchedBackend(BackendType.Relay, "https://relay.example".encodeToByteArray()) shouldBe true
             yield()
             live.backend.value shouldBe SyncBackend.Relay("https://relay.example")
-            // A refused switch keeps the backend the device had; a join would have cleared it.
+            // A refused switch keeps the backend the device had; a link would have cleared it.
             live.applySwitchedBackend(BackendType.Relay, "http://relay.example".encodeToByteArray()) shouldBe false
             live.applySwitchedBackend(BackendType.Folder, ByteArray(0)) shouldBe false
             live.backend.value shouldBe SyncBackend.Relay("https://relay.example")

@@ -17,14 +17,14 @@ private const val NAME_INDEX = ROOT_INDEX + SECRET_SIZE
 /** The shortest format-1 payload: no section. Format 2 adds at least the name's length byte. */
 private const val MIN_BYTES = NAME_INDEX + 1 + CHECKSUM_BYTES
 
-/** A backend the apps know how to configure, as a pairing QR names it (record 0072). */
+/** A backend the apps know how to configure, as a link QR names it (record 0072). */
 // The ids are the QR's wire format, not calculations.
 @Suppress("MagicNumber")
 enum class BackendType(val id: Int) {
     /** No sync set up, so nothing to carry; the name is from the manual plug, now gone (decision 0093). */
     Manual(0),
 
-    /** The synced-folder plug: no config carried, the joining device picks its own folder (0042, 0072). */
+    /** The synced-folder plug: no config carried, the linking device picks its own folder (0042, 0072). */
     Folder(1),
 
     /** The relay: its section is the relay URL in UTF-8 (record 0080). */
@@ -35,14 +35,14 @@ enum class BackendType(val id: Int) {
 }
 
 /**
- * What one pairing QR carries (decisions 0008, 0072, 0095): the group root, the `keyGen` it belongs
- * to, the identity's name, and the group's backend descriptor — a type, plus a section whose layout
+ * What one link QR carries (decisions 0008, 0072, 0095): the identity's root, the `keyGen` it belongs
+ * to, the identity's name, and the identity's backend descriptor — a type, plus a section whose layout
  * that type fixes. A build that doesn't know the type still reads the identity and pairs.
  *
  * Unlike an envelope there is no salt: the same root and backend must give the same QR. The checksum
  * only catches a misread code — whoever sees the QR has the root anyway (decision 0008).
  */
-class PairingPayload private constructor(
+class LinkPayload private constructor(
     val keyGen: Int,
     val root: ByteArray,
     /** The identity's name, empty when it has none or the code is format 1 (decision 0095). */
@@ -88,9 +88,9 @@ class PairingPayload private constructor(
          * Reads a payload, or `null` when [bytes] are not one format 1 or 2 wrote: a wrong format
          * byte, a failed checksum, a negative `keyGen`, a name that isn't UTF-8 or overruns, or a
          * section a known type doesn't have. A backend type this build doesn't know is kept, not
-         * failed — the join is about the identity (0072).
+         * failed — the link is about the identity (0072).
          */
-        suspend fun parse(bytes: ByteArray): PairingPayload? {
+        suspend fun parse(bytes: ByteArray): LinkPayload? {
             val format = bytes.getOrNull(FORMAT_INDEX)?.toInt()
             if (bytes.size < MIN_BYTES || (format != PAYLOAD_FORMAT && format != PAYLOAD_FORMAT_V1)) return null
             val covered = bytes.copyOf(bytes.size - CHECKSUM_BYTES)
@@ -100,7 +100,7 @@ class PairingPayload private constructor(
         }
 
         /** The fields of a checksum-verified payload, or `null` when they don't fit the format. */
-        private fun decoded(covered: ByteArray, named: Boolean): PairingPayload? {
+        private fun decoded(covered: ByteArray, named: Boolean): LinkPayload? {
             val nameLength = if (named) covered[NAME_INDEX].toInt() and BYTE_MASK else 0
             val backendIndex = if (named) NAME_INDEX + 1 + nameLength else NAME_INDEX
             if (backendIndex >= covered.size) return null
@@ -118,7 +118,7 @@ class PairingPayload private constructor(
             val known = BackendType.entries.firstOrNull { it.id == backendType }
             val sectionValid = known == null || sectionFits(known, section)
             return if (keyGen >= 0 && sectionValid && nameValid) {
-                PairingPayload(keyGen, covered.copyOfRange(ROOT_INDEX, NAME_INDEX), name, backendType, section)
+                LinkPayload(keyGen, covered.copyOfRange(ROOT_INDEX, NAME_INDEX), name, backendType, section)
             } else {
                 null
             }

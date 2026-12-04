@@ -46,7 +46,7 @@ class ZxingQrCodes(private val activity: ComponentActivity) : QrCodes {
         val options = ScanOptions().apply {
             setDesiredBarcodeFormats(ScanOptions.QR_CODE)
             setOrientationLocked(false)
-            setCaptureActivity(PairingScanActivity::class.java)
+            setCaptureActivity(LinkScanActivity::class.java)
             setPrompt(prompt)
         }
         scanLauncher.launch(options)

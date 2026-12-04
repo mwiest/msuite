@@ -46,7 +46,7 @@ suspend fun pbkdf2Sha256(password: ByteArray, salt: ByteArray, iterations: Int, 
         .secretDerivation(digest = SHA256, iterations = iterations, outputSize = (size * 8).bits, salt = salt)
         .deriveSecretToByteArray(password)
 
-/** A fresh [size]-byte secret from the platform RNG: a group root or a per-batch salt (0008, 0010). */
+/** A fresh [size]-byte secret from the platform RNG: an identity root or a per-batch salt (0008, 0010). */
 fun randomSecret(size: Int = SECRET_SIZE): ByteArray = CryptographyRandom.nextBytes(size)
 
 /**

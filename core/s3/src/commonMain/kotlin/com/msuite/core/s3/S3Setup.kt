@@ -3,7 +3,7 @@ package com.msuite.core.s3
 import com.msuite.core.crypto.S3Section
 
 /**
- * The plug's config for a pairing [S3Section], or `null` when [S3Config] rejects it. The section's
+ * The plug's config for a link [S3Section], or `null` when [S3Config] rejects it. The section's
  * own check is looser (an endpoint with a path passes it), so every section goes through here.
  */
 fun S3Section.toConfig(): S3Config? = try {

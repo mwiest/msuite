@@ -6,7 +6,7 @@ package com.msuite.todo.domain
  * `BarcodeDetector` (decision 0012).
  */
 interface QrCodes {
-    /** [bytes] as a QR: the pairing payload is a few dozen bytes, so this is no hot path. */
+    /** [bytes] as a QR: the link payload is a few dozen bytes, so this is no hot path. */
     fun encode(bytes: ByteArray): QrMatrix
 
     /**

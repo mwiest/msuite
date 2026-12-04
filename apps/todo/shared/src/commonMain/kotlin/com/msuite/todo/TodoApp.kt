@@ -102,16 +102,16 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
                     composable<IdentityRoute> { IdentityScreen(container, { nav.popBackStack() }, open) }
                     composable<LinkDeviceRoute> {
                         val name by container.names.names.collectAsState("")
-                        LinkDeviceScreen(container.pairing, shell.qr, name) { nav.popBackStack() }
+                        LinkDeviceScreen(container.linking, shell.qr, name) { nav.popBackStack() }
                     }
                     composable<LinkToIdentityRoute> {
-                        LinkToIdentityScreen(container.pairing, shell.qr, onBack = { nav.popBackStack() }) { message ->
+                        LinkToIdentityScreen(container.linking, shell.qr, onBack = { nav.popBackStack() }) { message ->
                             nav.popBackStack()
                             scope.launch { snackbar.showSnackbar(getString(message)) }
                         }
                     }
                     composable<RecoveryRoute> {
-                        RecoveryScreen(container.pairing, shell.clipboard) { nav.popBackStack() }
+                        RecoveryScreen(container.linking, shell.clipboard) { nav.popBackStack() }
                     }
                 }
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())

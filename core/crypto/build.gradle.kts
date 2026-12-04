@@ -13,7 +13,7 @@ kotlin {
             // SHA-256, HKDF-SHA256, AES-256-GCM and the RNG; we only compose them (decision 0010).
             implementation(libs.cryptography.core)
             implementation(libs.cryptography.random)
-            // Backend sections of the pairing QR that carry more than one field (decision 0016).
+            // Backend sections of the link QR that carry more than one field (decision 0016).
             implementation(libs.kotlinx.serialization.core)
             implementation(libs.kotlinx.serialization.protobuf)
         }
