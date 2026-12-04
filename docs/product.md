@@ -3,10 +3,10 @@
 What msuite is and what its apps do today. When behaviour changes, this file changes in the same
 commit. What is intended but not built is in `roadmap.md` and the plans.
 
-Checked against the code on 2026-11-10: **the ToDo app works offline on one device, syncs live
-with paired devices through a folder the user already syncs (Dropbox, Syncthing, Nextcloud), a
+Checked against the code on 2026-12-04: **the ToDo app works offline on one device, syncs live
+with linked devices through a folder the user already syncs (Dropbox, Syncthing, Nextcloud), a
 self-hosted relay or an S3-compatible bucket, saves
-and restores a password-protected backup file, pairs a second device by QR, and shows or restores the group
+and restores a password-protected backup file, links a second device by QR, and shows or restores the identity's
 key as 24 recovery words.** On first
 start it
 creates "My Tasks" (in the device language). The lists are tabs at the top, after a small square star tab at the very left, and the app reopens on
@@ -23,9 +23,13 @@ how many tasks go with it ("My Tasks" can't be deleted). The gear opens the sett
 (Identity, Sync, Backup & restore) and App (Design, About ToDo), where each row has an icon and a
 line on its state (the sync line names the method and says when it last synced, that it has not
 synced yet, or that it needs attention; Design names the theme and whether the colors come from the wallpaper; About the version) and opens its
-own screen. Identity shows this device's QR code or scans another's with the camera (joining asks
-first and says the device's tasks will be shared; a join or switch that worked returns and says so
-in a snackbar). Sync starts with a card for the active method: its name, the last sync (local date and time, on
+own screen; the Identity line starts with the identity's name. Identity shows the name (tap to
+rename; at most 40 characters, and a rename reaches every linked device), then two rows: Link a
+device warns that the code holds the identity's key and sync settings and shows this device's QR
+code, with the name above it, only once asked; Link to another identity scans another device's code
+with the camera, asks "Link to *name*?" and says this device's tasks move into that identity and
+are shared (a link or switch that worked returns and says so in a snackbar). A line at the bottom
+opens Backup & restore. Sync starts with a card for the active method: its name, the last sync (local date and time, on
 the device's 12- or 24-hour clock) or why it is failing, and Sync now; with sync off, it says the
 tasks stay on this device. Below it the methods, each with a line in plain words (Off: only this
 device; Shared folder: Syncthing, Dropbox, Nextcloud…; Your own relay server; Cloud storage bucket:
@@ -108,11 +112,12 @@ confirms that it is, refills it. Architecture in
 - Sync is optional. The user picks a backend: none (a backup file moves the tasks by hand), a synced folder
   (Syncthing, Nextcloud, Dropbox), WebDAV, an S3-compatible bucket, or the self-hostable msuite
   relay. All of them see only ciphertext.
-- A new device joins by scanning one QR code from a paired device. If it already holds lists and
-  tasks, they are kept and shared with the other devices. A code from a relay group selects that
-  relay on the joining device; a code from an S3 group selects that bucket, access key included, so
+- A new device links by scanning one QR code from a linked device, and takes the identity's name
+  unless it already has one for that identity. If it already holds lists and
+  tasks, they are kept and shared with the other devices. A code from an identity on a relay selects that
+  relay on the linking device; a code from one on S3 selects that bucket, access key included, so
   whoever sees the code can also use the bucket; a folder is picked per device. Scanning a code of
-  the device's own group that names another relay or bucket offers to switch to it. A recovery key
+  the device's own identity that names another relay or bucket offers to switch to it. A recovery key
   (words, QR or file) is the fallback when no device is left. There is no password reset.
 - When two devices edit the same field while apart, the later edit wins and the other is lost
   (decision 0005).

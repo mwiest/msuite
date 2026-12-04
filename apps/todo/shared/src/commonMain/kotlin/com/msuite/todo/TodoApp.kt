@@ -34,7 +34,13 @@ private data object TasksRoute
 private data object SettingsRoute
 
 @Serializable
-private data object PairingRoute
+private data object IdentityRoute
+
+@Serializable
+private data object LinkDeviceRoute
+
+@Serializable
+private data object LinkToIdentityRoute
 
 @Serializable
 private data object RecoveryRoute
@@ -52,7 +58,7 @@ private data object DesignRoute
 private data object AboutRoute
 
 /** The screens the settings list and its sub-screens open. */
-enum class SettingsDestination { Identity, Sync, Backup, Recovery, Design, About }
+enum class SettingsDestination { Identity, LinkDevice, LinkToIdentity, Sync, Backup, Recovery, Design, About }
 
 /**
  * The whole ToDo UI over [container]; [version] is shown in About, [shell] is the platform half.
@@ -81,18 +87,7 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
             Box(Modifier.fillMaxSize()) {
                 NavHost(nav, startDestination = TasksRoute) {
                     composable<TasksRoute> { TasksScreen(container) { nav.navigate(SettingsRoute) } }
-                    val open = { destination: SettingsDestination ->
-                        nav.navigate(
-                            when (destination) {
-                                SettingsDestination.Identity -> PairingRoute
-                                SettingsDestination.Sync -> SyncRoute
-                                SettingsDestination.Backup -> BackupRoute
-                                SettingsDestination.Recovery -> RecoveryRoute
-                                SettingsDestination.Design -> DesignRoute
-                                SettingsDestination.About -> AboutRoute
-                            },
-                        )
-                    }
+                    val open = { destination: SettingsDestination -> nav.navigate(destination.route()) }
                     composable<SettingsRoute> {
                         SettingsScreen(container, version, shell.wallpaperColors != null, { nav.popBackStack() }, open)
                     }
@@ -104,8 +99,13 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
                         DesignScreen(container.settings, shell.wallpaperColors != null) { nav.popBackStack() }
                     }
                     composable<AboutRoute> { AboutScreen(version) { nav.popBackStack() } }
-                    composable<PairingRoute> {
-                        PairingScreen(container.pairing, shell.qr, onBack = { nav.popBackStack() }) { message ->
+                    composable<IdentityRoute> { IdentityScreen(container, { nav.popBackStack() }, open) }
+                    composable<LinkDeviceRoute> {
+                        val name by container.names.names.collectAsState("")
+                        LinkDeviceScreen(container.pairing, shell.qr, name) { nav.popBackStack() }
+                    }
+                    composable<LinkToIdentityRoute> {
+                        LinkToIdentityScreen(container.pairing, shell.qr, onBack = { nav.popBackStack() }) { message ->
                             nav.popBackStack()
                             scope.launch { snackbar.showSnackbar(getString(message)) }
                         }
@@ -118,4 +118,15 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
             }
         }
     }
+}
+
+private fun SettingsDestination.route(): Any = when (this) {
+    SettingsDestination.Identity -> IdentityRoute
+    SettingsDestination.LinkDevice -> LinkDeviceRoute
+    SettingsDestination.LinkToIdentity -> LinkToIdentityRoute
+    SettingsDestination.Sync -> SyncRoute
+    SettingsDestination.Backup -> BackupRoute
+    SettingsDestination.Recovery -> RecoveryRoute
+    SettingsDestination.Design -> DesignRoute
+    SettingsDestination.About -> AboutRoute
 }

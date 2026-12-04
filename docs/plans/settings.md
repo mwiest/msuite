@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slice 4 of 6 done.** Started 2026-11-25.
+Status: **slice 5 of 6 done.** Started 2026-11-25.
 
 ## Goal
 
@@ -95,10 +95,11 @@ Your tasks stay on your device. No account needed.
    identity, and for another identity's switches (keeping or deleting this device's data) or only
    copies its tasks; old exports are dropped (0093). After it landed: `33c70e9` (format),
    `a17c3f4` (screen), `7e8827a` (restore choices).
-5. [ ] **Identity screen and name.** The name as a synced field (rename reaches every linked
+5. [x] **Identity screen and name.** The name as a synced field (rename reaches every linked
    device) and in the QR (the confirm asks "Link to *Marc*?"); the two action rows; wording changes from
    "pair/group" to "link/identity" everywhere. Decision record for the name. Tests in
-   `apps/todo/domain`. After it lands: `<commit>`.
+   `apps/todo/domain`. After it landed: `73e0e54` (record and QR, decision 0095), `b57dce0`
+   (name), `<commit>` (screen).
 6. [ ] **Onboarding.** The root is created by "Create a new identity", not on first use; linking
    or restoring before any local data exists. Tests for the start-up decision (no root →
    onboarding). After it lands: `<commit>`.

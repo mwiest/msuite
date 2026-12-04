@@ -50,6 +50,7 @@ import com.msuite.todo.resources.ic_palette
 import com.msuite.todo.resources.ic_shield
 import com.msuite.todo.resources.identity
 import com.msuite.todo.resources.identity_summary
+import com.msuite.todo.resources.identity_summary_named
 import com.msuite.todo.resources.settings
 import com.msuite.todo.resources.settings_group_app
 import com.msuite.todo.resources.settings_group_data
@@ -90,6 +91,7 @@ fun SettingsScreen(
     val backend by container.live.backend.collectAsState()
     val status by container.live.status.collectAsState()
     val lastBackup by container.settings.lastBackup.collectAsState()
+    val name by container.names.names.collectAsState("")
     val now by produceState(Clock.System.now()) {
         while (true) {
             delay(30.seconds)
@@ -102,7 +104,11 @@ fun SettingsScreen(
         SettingsRow(
             Res.drawable.ic_fingerprint,
             stringResource(Res.string.identity),
-            stringResource(Res.string.identity_summary),
+            if (name.isEmpty()) {
+                stringResource(Res.string.identity_summary)
+            } else {
+                stringResource(Res.string.identity_summary_named, name)
+            },
         ) {
             onOpen(SettingsDestination.Identity)
         }
