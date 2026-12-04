@@ -99,7 +99,7 @@ Your tasks stay on your device. No account needed.
    device) and in the QR (the confirm asks "Link to *Marc*?"); the two action rows; wording changes from
    "pair/group" to "link/identity" everywhere. Decision record for the name. Tests in
    `apps/todo/domain`. After it landed: `73e0e54` (record and QR, decision 0095), `b57dce0`
-   (name), `<commit>` (screen).
+   (name), `948a6d4` (screen).
 6. [ ] **Onboarding.** The root is created by "Create a new identity", not on first use; linking
    or restoring before any local data exists. Tests for the start-up decision (no root →
    onboarding). After it lands: `<commit>`.
