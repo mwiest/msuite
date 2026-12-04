@@ -37,8 +37,11 @@ sealed interface JoinResult {
 
 /** What a read code or typed words would do, before the user confirms that data is shared (0033). */
 sealed interface JoinPreview {
-    /** A different group this build can join; the UI asks for confirmation next. */
-    data object Ready : JoinPreview
+    /**
+     * A different identity this build can link to; the UI asks for confirmation next. [name] is
+     * the code's name, empty for an unnamed one or for recovery words (decision 0095).
+     */
+    data class Ready(val name: String) : JoinPreview
 
     /** This device already holds that root — the QR or words were its own. */
     data object AlreadyThisGroup : JoinPreview
@@ -68,12 +71,14 @@ class PairingActions(
     private val onJoined: (BackendType?, ByteArray) -> Unit = { _, _ -> },
     private val onSwitch: (BackendType, ByteArray) -> Boolean = { _, _ -> false },
     private val onIdentityChanged: () -> Unit = {},
+    private val name: suspend () -> String = { "" },
+    private val onNamed: suspend (String) -> Unit = {},
 ) {
 
     /** The bytes this device shows as its QR, or `null` when it holds no root yet. */
     suspend fun code(): ByteArray? = identity.root(KEY_GEN_V1)?.let {
         val descriptor = backend()
-        PairingPayload.build(KEY_GEN_V1, it, descriptor.type, descriptor.section)
+        PairingPayload.build(KEY_GEN_V1, it, descriptor.type, descriptor.section, name())
     }
 
     /** The 24 recovery words for this device's root, or `null` when it holds none (record 0073). */
@@ -89,7 +94,7 @@ class PairingActions(
         return when {
             payload.keyGen != KEY_GEN_V1 -> JoinPreview.UnsupportedKeyGen
             switch != null -> switch
-            else -> previewRoot(payload.root)
+            else -> previewRoot(payload.root, payload.name)
         }
     }
 
@@ -127,13 +132,14 @@ class PairingActions(
 
     /** Reads typed [words] without adopting them: the camera-less confirm step (0033, 0073). */
     suspend fun preview(words: List<String>): JoinPreview =
-        RecoveryWords.decode(words)?.let(::previewRoot) ?: JoinPreview.Unreadable
+        RecoveryWords.decode(words)?.let { previewRoot(it, name = "") } ?: JoinPreview.Unreadable
 
     /** Adopts the group root a scanned [code] carries; the caller confirms the share first (0033). */
     suspend fun join(code: ByteArray): JoinResult {
         val payload = PairingPayload.parse(code) ?: return JoinResult.Unreadable
         return if (payload.keyGen == KEY_GEN_V1) {
             adopt(payload.root) {
+                if (payload.name.isNotBlank()) onNamed(payload.name)
                 onJoined(payload.backend, payload.backendSection)
                 JoinResult.Joined(payload.backend, payload.backendSection)
             }
@@ -150,10 +156,10 @@ class PairingActions(
         }
     } ?: JoinResult.Unreadable
 
-    private fun previewRoot(root: ByteArray): JoinPreview =
-        if (root.contentEquals(identity.root(KEY_GEN_V1))) JoinPreview.AlreadyThisGroup else JoinPreview.Ready
+    private fun previewRoot(root: ByteArray, name: String): JoinPreview =
+        if (root.contentEquals(identity.root(KEY_GEN_V1))) JoinPreview.AlreadyThisGroup else JoinPreview.Ready(name)
 
-    private fun adopt(root: ByteArray, joined: () -> JoinResult): JoinResult =
+    private suspend fun adopt(root: ByteArray, joined: suspend () -> JoinResult): JoinResult =
         if (root.contentEquals(identity.root(KEY_GEN_V1))) {
             JoinResult.AlreadyThisGroup
         } else {

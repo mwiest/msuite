@@ -4,6 +4,9 @@ import com.msuite.core.crypto.IdentityProvider
 import com.msuite.core.crypto.KEY_GEN_V1
 import com.msuite.core.crypto.SECRET_SIZE
 import com.msuite.core.crypto.randomSecret
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlin.concurrent.Volatile
 
 /**
@@ -29,6 +32,11 @@ class StoredIdentity(private val store: RootStore) : IdentityProvider {
     @Volatile
     private var secret: Lazy<ByteArray> = lazy { store.load() ?: randomSecret().also(store::save) }
 
+    private val adoptions = MutableStateFlow(0)
+
+    /** Counts [adopt]s, so what the root keys (the identity's name, decision 0095) is read again. */
+    val changes: StateFlow<Int> = adoptions.asStateFlow()
+
     override fun root(keyGen: Int): ByteArray? = secret.value.takeIf { keyGen == KEY_GEN_V1 }
 
     /**
@@ -40,5 +48,6 @@ class StoredIdentity(private val store: RootStore) : IdentityProvider {
         require(root.size == SECRET_SIZE) { "the root takes $SECRET_SIZE bytes, got ${root.size}" }
         store.save(root)
         secret = lazyOf(root)
+        adoptions.value += 1
     }
 }

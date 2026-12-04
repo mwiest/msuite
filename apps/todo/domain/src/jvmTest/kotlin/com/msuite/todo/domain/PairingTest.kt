@@ -72,9 +72,43 @@ class PairingTest : StringSpec({
         val pairing = PairingActions(identity, backend = { PairingBackend(BackendType.Manual) })
         val code = actions(group).code().shouldNotBeNull()
 
-        pairing.preview(code) shouldBe JoinPreview.Ready
+        pairing.preview(code) shouldBe JoinPreview.Ready("")
 
         identity.root(KEY_GEN_V1)?.toList() shouldBe other.toList()
+    }
+
+    "a device's code carries its identity's name, and the preview reads it" {
+        val source = PairingActions(
+            StoredIdentity(MemoryRootStore(group)),
+            backend = { PairingBackend(BackendType.Manual) },
+            name = { "Marc" },
+        )
+        val code = source.code().shouldNotBeNull()
+        PairingPayload.parse(code)?.name shouldBe "Marc"
+
+        actions(other).preview(code) shouldBe JoinPreview.Ready("Marc")
+    }
+
+    "joining hands the code's name over after adopting, and an unnamed code none" {
+        val named = mutableListOf<String>()
+        val identity = StoredIdentity(MemoryRootStore(other))
+        val target = PairingActions(
+            identity,
+            backend = { PairingBackend(BackendType.Manual) },
+            onNamed = {
+                identity.root(KEY_GEN_V1)?.toList() shouldBe group.toList()
+                named += it
+            },
+        )
+        val named1 = PairingPayload.build(KEY_GEN_V1, group, BackendType.Manual, name = "Marc")
+
+        target.join(named1) shouldBe JoinResult.Joined(BackendType.Manual)
+        named shouldBe listOf("Marc")
+
+        PairingActions(StoredIdentity(MemoryRootStore(other)), { PairingBackend(BackendType.Manual) }, onNamed = {
+            named += it
+        }).join(PairingPayload.build(KEY_GEN_V1, group, BackendType.Manual))
+        named shouldBe listOf("Marc")
     }
 
     "a preview reports the codes that join would refuse" {
@@ -235,7 +269,7 @@ class PairingTest : StringSpec({
         val identity = StoredIdentity(MemoryRootStore(other))
         val pairing = PairingActions(identity, backend = { PairingBackend(BackendType.Manual) })
 
-        pairing.preview(RecoveryWords.encode(group)) shouldBe JoinPreview.Ready
+        pairing.preview(RecoveryWords.encode(group)) shouldBe JoinPreview.Ready("")
         pairing.preview(RecoveryWords.encode(other)) shouldBe JoinPreview.AlreadyThisGroup
         pairing.preview(listOf("abandon")) shouldBe JoinPreview.Unreadable
 

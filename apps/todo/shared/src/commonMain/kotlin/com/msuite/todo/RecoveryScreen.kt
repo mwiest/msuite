@@ -96,7 +96,7 @@ fun RecoveryScreen(pairing: PairingActions, clipboard: SensitiveClipboard, onBac
                     result = null
                     val entered = typed.splitWords()
                     when (val preview = pairing.preview(entered)) {
-                        JoinPreview.Ready -> pending = entered
+                        is JoinPreview.Ready -> pending = entered
                         else -> result = preview.message()
                     }
                     busy = false

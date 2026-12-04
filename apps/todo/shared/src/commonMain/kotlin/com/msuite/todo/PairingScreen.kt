@@ -112,7 +112,7 @@ fun PairingScreen(pairing: PairingActions, qr: QrCodes, onBack: () -> Unit, onDo
                     result = null
                     qr.scan(prompt)?.let { bytes ->
                         when (val preview = pairing.preview(bytes)) {
-                            JoinPreview.Ready -> scanned = bytes
+                            is JoinPreview.Ready -> scanned = bytes
                             is JoinPreview.SwitchBackend -> switchTo = bytes to preview
                             else -> result = preview.message()
                         }
@@ -256,7 +256,7 @@ private fun QrCode(matrix: QrMatrix, modifier: Modifier = Modifier) {
 
 /** The same outcome as the matching [JoinResult], so the screens show every message one way. */
 internal fun JoinPreview.message(): JoinResult = when (this) {
-    JoinPreview.Ready, is JoinPreview.SwitchBackend -> error("a ready code is confirmed, not reported")
+    is JoinPreview.Ready, is JoinPreview.SwitchBackend -> error("a ready code is confirmed, not reported")
     JoinPreview.AlreadyThisGroup -> JoinResult.AlreadyThisGroup
     JoinPreview.UnsupportedKeyGen -> JoinResult.UnsupportedKeyGen
     JoinPreview.Unreadable -> JoinResult.Unreadable

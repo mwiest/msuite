@@ -50,6 +50,13 @@ class IdentityTest : StringSpec({
         StoredIdentity(store).root(KEY_GEN_V1)?.toList() shouldBe group.toList()
     }
 
+    "adopting a root counts as a change" {
+        val identity = StoredIdentity(MemoryRootStore())
+        val before = identity.changes.value
+        identity.adopt(ByteArray(SECRET_SIZE) { 3 })
+        identity.changes.value shouldBe before + 1
+    }
+
     "adopting refuses a root that isn't 256 bits" {
         val identity = StoredIdentity(MemoryRootStore())
         shouldThrow<IllegalArgumentException> { identity.adopt(ByteArray(16)) }
