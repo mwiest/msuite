@@ -114,6 +114,9 @@ the identity's name. The adaptive-colors setting is slice 2.
   8 to 10 s on a struggling emulator, about 0.75 s on the laptop's JVM.
 - The backup card in the task list (deferred from slice 4): when it shows, and whether dismissing
   it is forever.
+- Revise the Identity row's icon on the main list, and shorten its line ("verknüpfte Geräte
+  teilen deine Aufgaben") and the Link to another identity row's line ("Einen Code scannen, um
+  Aufgaben mit den Geräten dieser Identität zu teilen"), English likewise.
 - Clearer labels for the two linking rows. Candidates: "Add a device" (this device shows the code)
   and "Switch to another identity" (it scans one; names the consequence).
 - Automatic backups (replace the file daily) would need the password stored, wrapped under the
