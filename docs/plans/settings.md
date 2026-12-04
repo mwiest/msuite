@@ -50,11 +50,12 @@ APP
  [info]        About ToDo          Version 1.0
 ```
 
-- **Identity:** the name, editable. An accordion with **Link a device** (a hidden QR and a
-  warning before revealing it: the code carries the root and the sync settings, an S3 secret
-  included) and **Link this device to another identity** (a scan button; the confirm says this
-  device's tasks move into that identity and are shared with its devices). At the bottom: "No other
-  device at hand? Restore from a backup →".
+- **Identity:** the name, editable (a rename dialog). Below, two action rows, each opening its own
+  screen (Material 3 has no accordion, and a QR inside one scrolls awkwardly): **Link a device**
+  (a warning first, then "Show code" reveals the QR: it carries the root and the sync settings, an
+  S3 secret included) and **Link this device to another identity** (the confirm says this
+  device's tasks move into that identity and are shared with its devices, then the scanner). At
+  the bottom: "No other device at hand? Restore from a backup →". The two labels are a first try.
 - **Sync:** a status card (last sync, Sync now), then the method in plain words: Off (only this
   device); Shared folder (Syncthing, Dropbox, Nextcloud…); Your own relay server; Cloud storage
   bucket (S3: R2, B2, AWS…). The chosen method's form below, today's `SyncBackendSection` moved.
@@ -95,7 +96,7 @@ Your tasks stay on your device. No account needed.
    copies its tasks; old exports are dropped (0093). After it landed: `33c70e9` (format),
    `a17c3f4` (screen), `7e8827a` (restore choices).
 5. [ ] **Identity screen and name.** The name as a synced field (rename reaches every linked
-   device) and in the QR (the confirm asks "Link to *Marc*?"); the accordion; wording changes from
+   device) and in the QR (the confirm asks "Link to *Marc*?"); the two action rows; wording changes from
    "pair/group" to "link/identity" everywhere. Decision record for the name. Tests in
    `apps/todo/domain`. After it lands: `<commit>`.
 6. [ ] **Onboarding.** The root is created by "Create a new identity", not on first use; linking
@@ -112,6 +113,8 @@ the identity's name. The adaptive-colors setting is slice 2.
   8 to 10 s on a struggling emulator, about 0.75 s on the laptop's JVM.
 - The backup card in the task list (deferred from slice 4): when it shows, and whether dismissing
   it is forever.
+- Clearer labels for the two linking rows. Candidates: "Add a device" (this device shows the code)
+  and "Switch to another identity" (it scans one; names the consequence).
 - Automatic backups (replace the file daily) would need the password stored, wrapped under the
   KeyStore. After v1, if at all.
 
