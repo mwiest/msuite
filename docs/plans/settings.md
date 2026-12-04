@@ -117,6 +117,10 @@ the identity's name. The adaptive-colors setting is slice 2.
 - Revise the Identity row's icon on the main list, and shorten its line ("verknüpfte Geräte
   teilen deine Aufgaben") and the Link to another identity row's line ("Einen Code scannen, um
   Aufgaben mit den Geräten dieser Identität zu teilen"), English likewise.
+- Rework the Sync screen so a method's details sit next to it: each method has a check mark on
+  the right instead of a radio button on the left; the chosen one becomes a raised card holding
+  an extra "Details" row with a chevron that opens that method's settings screen, and a one-line
+  summary of its setting, or "Not configured" in red.
 - Clearer labels for the two linking rows. Candidates: "Add a device" (this device shows the code)
   and "Switch to another identity" (it scans one; names the consequence).
 - Automatic backups (replace the file daily) would need the password stored, wrapped under the
