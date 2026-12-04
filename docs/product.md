@@ -23,12 +23,12 @@ how many tasks go with it ("My Tasks" can't be deleted). The gear opens the sett
 (Identity, Sync, Backup & restore) and App (Design, About ToDo), where each row has an icon and a
 line on its state (the sync line names the method and says when it last synced, that it has not
 synced yet, or that it needs attention; Design names the theme and whether the colors come from the wallpaper; About the version) and opens its
-own screen; the Identity line starts with the identity's name. Identity shows the name (tap to
-rename; at most 40 characters, and a rename reaches every linked device), then two rows: Link a
+own screen; the Identity line starts with the identity's name. Identity shows the name with an edit pen (tap to
+rename; at most 40 characters, and a rename reaches every linked device), then, under "Link devices", two rows: Link a
 device warns that the code holds the identity's key and sync settings and shows this device's QR
 code, with the name above it, only once asked; Link to another identity scans another device's code
 with the camera, asks "Link to *name*?" and says this device's tasks move into that identity and
-are shared (a link or switch that worked returns and says so in a snackbar). A line at the bottom
+are shared (a link or switch that worked returns and says so in a snackbar). A last section, Restore,
 opens Backup & restore. Sync starts with a card for the active method: its name, the last sync (local date and time, on
 the device's 12- or 24-hour clock) or why it is failing, and Sync now; with sync off, it says the
 tasks stay on this device. Below it the methods, each with a line in plain words (Off: only this

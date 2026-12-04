@@ -188,7 +188,7 @@
     <string name="backup_hint">Sichere deine Aufgaben und deine Identität in einer Datei, geschützt durch ein Passwort. Mit Datei und Passwort bekommst du alles zurück, auch auf einem neuen Handy.</string>
     <string name="backup_sync_on">Die Synchronisierung ist an, deine Aufgaben werden also auch automatisch dorthin kopiert.</string>
     <string name="backup_save">Sicherung speichern</string>
-    <string name="backup_restore">Aus einer Sicherung wiederherstellen →</string>
+    <string name="backup_restore">Aus einer Sicherung wiederherstellen</string>
     <string name="backup_save_title">Sicherung schützen</string>
     <string name="backup_restore_title">Passwort der Sicherung eingeben</string>
     <string name="backup_password">Passwort</string>
@@ -227,14 +227,16 @@
     <string name="identity_summary_named">%1$s · verknüpfte Geräte teilen deine Aufgaben</string>
     <string name="identity_name">Name</string>
     <string name="identity_unnamed">Noch kein Name</string>
-    <string name="identity_name_placeholder">Zum Beispiel Marc oder Familie</string>
+    <string name="identity_name_placeholder">z. B. Marc</string>
     <string name="identity_name_title">Identität benennen</string>
     <string name="identity_name_hint">Jedes verknüpfte Gerät zeigt diesen Namen.</string>
-    <string name="identity_devices">Verknüpfte Geräte</string>
+    <string name="identity_devices">Geräte verknüpfen</string>
     <string name="link_device">Gerät verknüpfen</string>
     <string name="link_device_summary">Einen Code anzeigen, den ein anderes Gerät scannt</string>
     <string name="link_device_warning">Der Code enthält den Schlüssel dieser Identität und ihre Synchronisierungseinstellungen, einen Speicherschlüssel eingeschlossen. Wer ihn fotografiert, kann deine Aufgaben lesen und ändern. Zeige ihn also nur deinen eigenen Geräten.</string>
     <string name="link_to_identity">Mit einer anderen Identität verknüpfen</string>
     <string name="link_to_identity_summary">Einen Code scannen, um Aufgaben mit den Geräten dieser Identität zu teilen</string>
-    <string name="identity_restore">Kein anderes Gerät zur Hand? Aus einer Sicherung wiederherstellen →</string>
+    <string name="identity_restore">Aus einer Sicherung wiederherstellen</string>
+    <string name="identity_restore_header">Wiederherstellen</string>
+    <string name="identity_restore_summary">Kein anderes Gerät zur Hand? Nutze eine Sicherungsdatei und ihr Passwort.</string>
 </resources>

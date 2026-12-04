@@ -188,7 +188,7 @@
     <string name="backup_hint">Save your tasks and your identity in one file, protected by a password. With the file and the password you get everything back, even on a new phone.</string>
     <string name="backup_sync_on">Sync is on, so your tasks are also copied there automatically.</string>
     <string name="backup_save">Save backup</string>
-    <string name="backup_restore">Restore from a backup →</string>
+    <string name="backup_restore">Restore from a backup</string>
     <string name="backup_save_title">Protect the backup</string>
     <string name="backup_restore_title">Enter the backup's password</string>
     <string name="backup_password">Password</string>
@@ -227,14 +227,16 @@
     <string name="identity_summary_named">%1$s · linked devices share your tasks</string>
     <string name="identity_name">Name</string>
     <string name="identity_unnamed">Not named yet</string>
-    <string name="identity_name_placeholder">For example Marc or Family</string>
+    <string name="identity_name_placeholder">e.g. Marc</string>
     <string name="identity_name_title">Name this identity</string>
     <string name="identity_name_hint">Every linked device shows this name.</string>
-    <string name="identity_devices">Linked devices</string>
+    <string name="identity_devices">Link devices</string>
     <string name="link_device">Link a device</string>
     <string name="link_device_summary">Show a code for another device to scan</string>
     <string name="link_device_warning">The code holds this identity's key and its sync settings, a storage key included. Anyone who photographs it can read and change your tasks, so show it only to your own devices.</string>
     <string name="link_to_identity">Link to another identity</string>
     <string name="link_to_identity_summary">Scan a code to share tasks with that identity's devices</string>
-    <string name="identity_restore">No other device at hand? Restore from a backup →</string>
+    <string name="identity_restore">Restore from a backup</string>
+    <string name="identity_restore_header">Restore</string>
+    <string name="identity_restore_summary">No other device at hand? Use a backup file and its password.</string>
 </resources>
