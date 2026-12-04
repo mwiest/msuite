@@ -374,17 +374,23 @@ maps to one message each. The plug ID is `s3:{endpoint}/{bucket}/{prefix}`.
 - Identity is one 256-bit symmetric root secret (decision 0008), sourced behind
   `IdentityProvider` / `SyncConfig`: local key generation in v1, a sibling app later (federation,
   decision 0001).
-- Pairing: one QR code carrying the root, and the group's backend descriptor (decision 0072; code:
-  `PairingPayload`). Recovery: the root as BIP39 words, QR or file (decision 0011); the words are
+- The identity's name ("Marc", "Family") is the `CoreFields.NAME` cell of a record whose ID the
+  root derives (`identityRecordId`, `HKDF-SHA256(root, "msuite-identity-record-v1")`, decision
+  0095). It has no `TYPE`, syncs like any cell, and a device that links elsewhere leaves its old
+  name under the old ID. Empty means unnamed.
+- Pairing: one QR code carrying the root, the identity's name and the group's backend descriptor
+  (decisions 0072, 0095; code: `PairingPayload`). Recovery: the root as BIP39 words, QR or file (decision 0011); the words are
   BIP39's English list, 24 of them for the 256-bit root (record 0073; code: `RecoveryWords`).
 
 ```
-format (1 byte) | keyGen | root (256 bit) | backend type (1 byte) | backend section | checksum
+format (2) | keyGen | root (256 bit) | name length (1 byte) | name (UTF-8) | backend type (1 byte) | backend section | checksum
 ```
+
+Format 1 had no name; it is still read, as an unnamed code.
 
 The checksum is the first 4 bytes of SHA-256 over everything before it: it catches a misread code,
 not an attacker, since whoever sees the QR has the root (0008). Identity sits at fixed offsets, so a
-build that doesn't know the backend type still reads the root and pairs. The types are `manual`
+build that doesn't know the backend type still reads the root and the name, and pairs. The types are `manual`
 (0, the snapshot file, nothing to carry), `folder` (1, no config: a folder is picked per device,
 0072), `relay` (2, the section is the relay URL in UTF-8, record 0080) and `s3` (3, the section is
 an `S3Section` in ProtoBuf: endpoint, region, bucket, prefix, access key ID and secret, record

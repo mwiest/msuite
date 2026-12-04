@@ -1,7 +1,10 @@
 package com.msuite.core.crypto
 
-/** The payload format that starts every pairing QR; a bump means the layout below changed (0072). */
-private const val PAYLOAD_FORMAT = 1
+/** The payload format this build writes: 2 added the identity's name (decision 0095). */
+private const val PAYLOAD_FORMAT = 2
+
+/** The first format (record 0072): no name; still read, as an unnamed code. */
+private const val PAYLOAD_FORMAT_V1 = 1
 
 /** Width of the checksum: the leading bytes of the SHA-256 over everything before it (0072). */
 private const val CHECKSUM_BYTES = 4
@@ -9,11 +12,10 @@ private const val CHECKSUM_BYTES = 4
 private const val FORMAT_INDEX = 0
 private const val KEY_GEN_INDEX = FORMAT_INDEX + 1
 private const val ROOT_INDEX = KEY_GEN_INDEX + INT_BYTES
-private const val BACKEND_INDEX = ROOT_INDEX + SECRET_SIZE
+private const val NAME_INDEX = ROOT_INDEX + SECRET_SIZE
 
-/** Everything before the checksum; a type's section extends it. */
-private const val BODY_BYTES = BACKEND_INDEX + 1
-private const val MIN_BYTES = BODY_BYTES + CHECKSUM_BYTES
+/** The shortest format-1 payload: no section. Format 2 adds at least the name's length byte. */
+private const val MIN_BYTES = NAME_INDEX + 1 + CHECKSUM_BYTES
 
 /** A backend the apps know how to configure, as a pairing QR names it (record 0072). */
 // The ids are the QR's wire format, not calculations.
@@ -33,9 +35,9 @@ enum class BackendType(val id: Int) {
 }
 
 /**
- * What one pairing QR carries (decisions 0008, 0072): the group root, the `keyGen` it belongs to,
- * and the group's backend descriptor — a type, plus a section whose layout that type fixes. Identity
- * sits at fixed offsets, so a build that doesn't know the type still reads the root and pairs.
+ * What one pairing QR carries (decisions 0008, 0072, 0095): the group root, the `keyGen` it belongs
+ * to, the identity's name, and the group's backend descriptor — a type, plus a section whose layout
+ * that type fixes. A build that doesn't know the type still reads the identity and pairs.
  *
  * Unlike an envelope there is no salt: the same root and backend must give the same QR. The checksum
  * only catches a misread code — whoever sees the QR has the root anyway (decision 0008).
@@ -43,6 +45,8 @@ enum class BackendType(val id: Int) {
 class PairingPayload private constructor(
     val keyGen: Int,
     val root: ByteArray,
+    /** The identity's name, empty when it has none or the code is format 1 (decision 0095). */
+    val name: String,
     val backendType: Int,
     val backendSection: ByteArray,
 ) {
@@ -50,48 +54,71 @@ class PairingPayload private constructor(
     val backend: BackendType? get() = BackendType.entries.firstOrNull { it.id == backendType }
 
     companion object {
-        /** The bytes for one QR: [root] under [keyGen], the backend descriptor, and the checksum. */
+        /** The most UTF-8 bytes a name takes: its length is one byte (decision 0095). */
+        const val MAX_NAME_BYTES = 255
+
+        /** The bytes for one QR: [root] under [keyGen], [name], the backend descriptor, and the checksum. */
         suspend fun build(
             keyGen: Int,
             root: ByteArray,
             backend: BackendType,
             section: ByteArray = ByteArray(0),
+            name: String = "",
         ): ByteArray {
             require(keyGen >= 0) { "keyGen must not be negative: $keyGen" }
             require(root.size == SECRET_SIZE) { "the root takes $SECRET_SIZE bytes, got ${root.size}" }
             require(sectionFits(backend, section)) { "not a ${backend.name} backend section" }
-            val bytes = ByteArray(BODY_BYTES + section.size)
+            val nameBytes = name.encodeToByteArray()
+            require(nameBytes.size <= MAX_NAME_BYTES) {
+                "the name takes ${nameBytes.size} bytes, at most $MAX_NAME_BYTES"
+            }
+            val backendIndex = NAME_INDEX + 1 + nameBytes.size
+            val bytes = ByteArray(backendIndex + 1 + section.size)
             bytes[FORMAT_INDEX] = PAYLOAD_FORMAT.toByte()
             keyGen.toBigEndian().copyInto(bytes, KEY_GEN_INDEX)
             root.copyInto(bytes, ROOT_INDEX)
-            bytes[BACKEND_INDEX] = backend.id.toByte()
-            section.copyInto(bytes, BODY_BYTES)
+            bytes[NAME_INDEX] = nameBytes.size.toByte()
+            nameBytes.copyInto(bytes, NAME_INDEX + 1)
+            bytes[backendIndex] = backend.id.toByte()
+            section.copyInto(bytes, backendIndex + 1)
             return bytes.checksummed()
         }
 
         /**
-         * Reads a payload, or `null` when [bytes] are not one this format wrote: a wrong format byte,
-         * a failed checksum, a negative `keyGen`, or a section a known type doesn't have. A backend
-         * type this build doesn't know is kept, not failed — the join is about the root (0072).
+         * Reads a payload, or `null` when [bytes] are not one format 1 or 2 wrote: a wrong format
+         * byte, a failed checksum, a negative `keyGen`, a name that isn't UTF-8 or overruns, or a
+         * section a known type doesn't have. A backend type this build doesn't know is kept, not
+         * failed — the join is about the identity (0072).
          */
         suspend fun parse(bytes: ByteArray): PairingPayload? {
-            if (bytes.size < MIN_BYTES || bytes[FORMAT_INDEX].toInt() != PAYLOAD_FORMAT) return null
+            val format = bytes.getOrNull(FORMAT_INDEX)?.toInt()
+            if (bytes.size < MIN_BYTES || (format != PAYLOAD_FORMAT && format != PAYLOAD_FORMAT_V1)) return null
             val covered = bytes.copyOf(bytes.size - CHECKSUM_BYTES)
             val checksum = bytes.copyOfRange(covered.size, bytes.size)
             val verified = sha256(covered).copyOf(CHECKSUM_BYTES).contentEquals(checksum)
-            return if (verified) decoded(covered) else null
+            return if (verified) decoded(covered, named = format == PAYLOAD_FORMAT) else null
         }
 
         /** The fields of a checksum-verified payload, or `null` when they don't fit the format. */
-        private fun decoded(covered: ByteArray): PairingPayload? {
+        private fun decoded(covered: ByteArray, named: Boolean): PairingPayload? {
+            val nameLength = if (named) covered[NAME_INDEX].toInt() and BYTE_MASK else 0
+            val backendIndex = if (named) NAME_INDEX + 1 + nameLength else NAME_INDEX
+            if (backendIndex >= covered.size) return null
+            val name = runCatching {
+                covered.copyOfRange(
+                    NAME_INDEX + 1,
+                    NAME_INDEX + 1 + nameLength,
+                ).decodeToString(throwOnInvalidSequence = true)
+            }.getOrNull().takeIf { named } ?: ""
+            val nameValid = !named || nameLength == 0 || name.isNotEmpty()
             val keyGen = covered.intAt(KEY_GEN_INDEX)
-            val backendType = covered[BACKEND_INDEX].toInt() and BYTE_MASK
-            val section = covered.copyOfRange(BACKEND_INDEX + 1, covered.size)
+            val backendType = covered[backendIndex].toInt() and BYTE_MASK
+            val section = covered.copyOfRange(backendIndex + 1, covered.size)
             // We never build a negative keyGen, and a known type must have exactly its section.
             val known = BackendType.entries.firstOrNull { it.id == backendType }
             val sectionValid = known == null || sectionFits(known, section)
-            return if (keyGen >= 0 && sectionValid) {
-                PairingPayload(keyGen, covered.copyOfRange(ROOT_INDEX, BACKEND_INDEX), backendType, section)
+            return if (keyGen >= 0 && sectionValid && nameValid) {
+                PairingPayload(keyGen, covered.copyOfRange(ROOT_INDEX, NAME_INDEX), name, backendType, section)
             } else {
                 null
             }

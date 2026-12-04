@@ -8,17 +8,25 @@ import io.kotest.matchers.shouldBe
 private const val KEY_GEN = 1
 private const val CHECKSUM_BYTES = 4
 
-/** The bytes one QR takes with an empty backend section: the layout of record 0072. */
-private const val PAYLOAD_BYTES = 1 + 4 + SECRET_SIZE + 1 + CHECKSUM_BYTES
+/** The bytes one QR takes without a name or backend section: the layout of decision 0095. */
+private const val PAYLOAD_BYTES = 1 + 4 + SECRET_SIZE + 1 + 1 + CHECKSUM_BYTES
 
-/** The payload of record 0072, built here from the spec: an independent expression of its layout. */
+/** The payload of decision 0095, built here from the spec: an independent expression of its layout. */
 private suspend fun payload(
     keyGen: Int = KEY_GEN,
     root: ByteArray = root(),
+    name: ByteArray = ByteArray(0),
     backendType: Byte = 0,
     section: ByteArray = ByteArray(0),
 ): ByteArray {
-    val prefix = byteArrayOf(1) + keyGen.bigEndian() + root + byteArrayOf(backendType) + section
+    val prefix = byteArrayOf(2) + keyGen.bigEndian() + root + byteArrayOf(name.size.toByte()) + name +
+        byteArrayOf(backendType) + section
+    return prefix + sha256(prefix).copyOf(CHECKSUM_BYTES)
+}
+
+/** A format-1 payload (record 0072): no name. */
+private suspend fun payloadV1(backendType: Byte = 0, section: ByteArray = ByteArray(0)): ByteArray {
+    val prefix = byteArrayOf(1) + KEY_GEN.bigEndian() + root() + byteArrayOf(backendType) + section
     return prefix + sha256(prefix).copyOf(CHECKSUM_BYTES)
 }
 
@@ -38,6 +46,46 @@ class PairingPayloadTest : StringSpec({
         parsed?.backendType shouldBe BackendType.Manual.id
         parsed?.backend shouldBe BackendType.Manual
         parsed?.backendSection?.size shouldBe 0
+        parsed?.name shouldBe ""
+    }
+
+    "a name round-trips, in any script" {
+        listOf("Marc", "Familie Müller", "家族 👪").forEach { name ->
+            val bytes = PairingPayload.build(KEY_GEN, root(), BackendType.Folder, name = name)
+            val parsed = PairingPayload.parse(bytes).shouldNotBeNull()
+            parsed.name shouldBe name
+            parsed.root.hex() shouldBe root().hex()
+            parsed.backend shouldBe BackendType.Folder
+        }
+    }
+
+    "a name and a backend section are told apart" {
+        val url = "https://relay.example"
+        val bytes = PairingPayload.build(KEY_GEN, root(), BackendType.Relay, url.encodeToByteArray(), name = "Marc")
+        val parsed = PairingPayload.parse(bytes).shouldNotBeNull()
+        parsed.name shouldBe "Marc"
+        PairingPayload.relayUrl(parsed.backendSection) shouldBe url
+    }
+
+    "a format-1 code still reads, unnamed" {
+        val parsed = PairingPayload.parse(payloadV1(BackendType.Relay.id.toByte(), "https://r".encodeToByteArray()))
+            .shouldNotBeNull()
+        parsed.root.hex() shouldBe root().hex()
+        parsed.name shouldBe ""
+        PairingPayload.relayUrl(parsed.backendSection) shouldBe "https://r"
+    }
+
+    "a name longer than 255 UTF-8 bytes is refused" {
+        PairingPayload.build(KEY_GEN, root(), BackendType.Manual, name = "a".repeat(255)).shouldNotBeNull()
+        shouldThrow<IllegalArgumentException> {
+            PairingPayload.build(KEY_GEN, root(), BackendType.Manual, name = "ü".repeat(128))
+        }
+    }
+
+    "a name that isn't UTF-8 or runs past the payload is rejected" {
+        PairingPayload.parse(payload(name = byteArrayOf(0xC3.toByte()))) shouldBe null
+        val prefix = byteArrayOf(2) + KEY_GEN.bigEndian() + root() + byteArrayOf(10) + "ab".encodeToByteArray()
+        PairingPayload.parse(prefix + prefix.checksum()) shouldBe null
     }
 
     "the same root and backend always give the same QR bytes" {
@@ -46,12 +94,13 @@ class PairingPayloadTest : StringSpec({
     }
 
     "the layout is pinned" {
-        PairingPayload.build(KEY_GEN, root(), BackendType.Manual).hex() shouldBe
-            "01" + // payload format
+        PairingPayload.build(KEY_GEN, root(), BackendType.Folder, name = "Mé").hex() shouldBe
+            "02" + // payload format
             "00000001" + // keyGen
             "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" + // root
-            "00" + // backend type: manual
-            "fc825b69" // SHA-256 over the 38 bytes above, first 4
+            "03" + "4dc3a9" + // name: length, UTF-8
+            "01" + // backend type: folder
+            "79aff44c" // SHA-256 over the 42 bytes above, first 4
     }
 
     "every single-bit flip is rejected" {
@@ -67,7 +116,7 @@ class PairingPayloadTest : StringSpec({
 
     "a well-checksummed payload from a newer format is rejected, not misread" {
         val prefix = payload().copyOfRange(0, PAYLOAD_BYTES - CHECKSUM_BYTES)
-        prefix[0] = 2
+        prefix[0] = 3
         PairingPayload.parse(prefix + prefix.checksum()) shouldBe null
     }
 
@@ -78,6 +127,11 @@ class PairingPayloadTest : StringSpec({
         parsed?.backendType shouldBe 200
         parsed?.backend shouldBe null
         parsed?.backendSection?.hex() shouldBe "010203"
+    }
+
+    "an unknown backend type still yields the name" {
+        PairingPayload.parse(payload(name = "Marc".encodeToByteArray(), backendType = 200.toByte()))?.name shouldBe
+            "Marc"
     }
 
     "a relay payload round-trips its URL in the section" {
