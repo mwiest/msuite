@@ -245,4 +245,10 @@
     <string name="onboarding_name_title">Benenne deine Identität</string>
     <string name="onboarding_name_text">Ein Name für dich oder deinen Haushalt, etwa Marc oder Familie. Geräte, die du später verknüpfst, zeigen ihn, und du kannst ihn in den Einstellungen ändern.</string>
     <string name="onboarding_finish">Fertig</string>
+    <string name="onboarding_have">Ich habe schon eine Identität</string>
+    <string name="onboarding_have_text">Hol deine Aufgaben von einem Gerät, das du schon nutzt, oder aus einer Sicherung auf dieses Gerät.</string>
+    <string name="onboarding_scan">Code eines verknüpften Geräts scannen</string>
+    <string name="onboarding_scan_summary">Auf dem Gerät: Einstellungen → Identität → Gerät verknüpfen</string>
+    <string name="onboarding_restore_summary">Eine Sicherungsdatei und ihr Passwort</string>
+    <string name="onboarding_words">Stattdessen den Wiederherstellungsschlüssel verwenden</string>
 </resources>

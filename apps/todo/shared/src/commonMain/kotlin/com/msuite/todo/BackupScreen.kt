@@ -71,6 +71,8 @@ import com.msuite.todo.resources.backup_working
 import com.msuite.todo.resources.backup_write_failed
 import com.msuite.todo.resources.backup_wrong_password
 import com.msuite.todo.resources.cancel
+import com.msuite.todo.resources.onboarding_restore_summary
+import com.msuite.todo.resources.onboarding_words
 import com.msuite.todo.resources.recovery
 import com.msuite.todo.resources.recovery_manage
 import kotlinx.coroutines.CoroutineScope
@@ -129,6 +131,7 @@ private class BackupFlow(private val backup: BackupActions, private val scope: C
         dialog = null
         when {
             checked !is BackupCheck.Ready -> message = checked.label()
+            !checked.hasIdentity -> switch(checked)
             checked.otherIdentity -> dialog = BackupDialog.OtherIdentity(checked)
             else -> dialog = BackupDialog.SameIdentity(checked)
         }
@@ -186,6 +189,35 @@ fun BackupScreen(container: TodoContainer, onBack: () -> Unit, onRecovery: () ->
         }
         HorizontalDivider()
         SettingsRow(null, stringResource(Res.string.recovery), stringResource(Res.string.recovery_manage), onRecovery)
+    }
+    BackupDialogs(flow)
+}
+
+/**
+ * Onboarding's way back from a backup file: restore only, the recovery key below. [scope] outlives
+ * this screen, which leaves as soon as the backup's root is adopted.
+ */
+@Composable
+fun RestoreBackupScreen(backup: BackupActions, scope: CoroutineScope, onBack: () -> Unit, onRecovery: () -> Unit) {
+    val flow = remember(backup) { BackupFlow(backup, scope) }
+    SettingsScaffold(stringResource(Res.string.backup_restore), onBack) {
+        Column(Modifier.padding(16.dp)) {
+            Hint(stringResource(Res.string.onboarding_restore_summary))
+            Button(enabled = !flow.busy, onClick = flow::pick, modifier = Modifier.padding(top = 16.dp)) {
+                Text(stringResource(Res.string.backup_restore))
+            }
+            if (flow.busy) Working(Modifier.padding(top = 16.dp))
+            flow.message?.let {
+                Text(
+                    stringResource(it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+            }
+            TextButton(onClick = onRecovery, modifier = Modifier.padding(top = 16.dp)) {
+                Text(stringResource(Res.string.onboarding_words))
+            }
+        }
     }
     BackupDialogs(flow)
 }

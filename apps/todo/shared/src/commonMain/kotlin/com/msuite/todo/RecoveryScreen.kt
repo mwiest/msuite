@@ -49,24 +49,31 @@ import com.msuite.todo.resources.restore_unreadable
 import com.msuite.todo.resources.restore_words_label
 import com.msuite.todo.resources.show_words
 import com.msuite.todo.resources.words_copied
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * The recovery key (decisions 0011, 0041, record 0073): this device's 24 words, copied as a
- * sensitive clip, and the camera-less way back in on a fresh install.
+ * sensitive clip, and the camera-less way back in on a fresh install. Onboarding shows only the
+ * way back in ([showOwn] off: there are no words yet), with a [scope] that outlives this screen.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecoveryScreen(linking: LinkActions, clipboard: SensitiveClipboard, onBack: () -> Unit) {
+fun RecoveryScreen(
+    linking: LinkActions,
+    clipboard: SensitiveClipboard,
+    onBack: () -> Unit,
+    showOwn: Boolean = true,
+    scope: CoroutineScope = rememberCoroutineScope(),
+) {
     var words by remember { mutableStateOf<List<String>?>(null) }
     var copied by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var pending by remember { mutableStateOf<List<String>?>(null) }
     var result by remember { mutableStateOf<LinkResult?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -81,15 +88,17 @@ fun RecoveryScreen(linking: LinkActions, clipboard: SensitiveClipboard, onBack: 
         },
     ) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            WordsSection(words, copied, busy, {
-                scope.launch { words = linking.words() }
-            }) {
-                words?.let {
-                    clipboard.copy(it.joinToString(" "))
-                    copied = true
+            if (showOwn) {
+                WordsSection(words, copied, busy, {
+                    scope.launch { words = linking.words() }
+                }) {
+                    words?.let {
+                        clipboard.copy(it.joinToString(" "))
+                        copied = true
+                    }
                 }
+                HorizontalDivider(Modifier.padding(vertical = 24.dp))
             }
-            HorizontalDivider(Modifier.padding(vertical = 24.dp))
             RestoreSection(typed, busy, result, { typed = it }) {
                 scope.launch {
                     busy = true

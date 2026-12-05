@@ -63,12 +63,14 @@ sealed interface BackupCheck {
     /**
      * Ready to restore. [otherIdentity]: the backup belongs to another identity, so the user may
      * switch to it or only copy its tasks. [hasOwnData]: this device has tasks or lists of its own,
-     * which a switch keeps or deletes (decision 0093).
+     * which a switch keeps or deletes (decision 0093). Without [hasIdentity] (onboarding), there is
+     * nothing to copy into: the restore can only switch.
      */
     class Ready(
         internal val opened: BackupRead.Opened,
         val otherIdentity: Boolean,
         val hasOwnData: Boolean,
+        val hasIdentity: Boolean,
     ) : BackupCheck
 }
 
@@ -125,8 +127,13 @@ class BackupActions(
             BackupRead.Unreadable -> BackupCheck.Unreadable
 
             is BackupRead.Opened -> {
-                val other = !read.root.contentEquals(identity.root(KEY_GEN_V1))
-                BackupCheck.Ready(read, otherIdentity = other, hasOwnData = hasOwnData())
+                val own = identity.root(KEY_GEN_V1)
+                BackupCheck.Ready(
+                    read,
+                    otherIdentity = !read.root.contentEquals(own),
+                    hasOwnData = hasOwnData(),
+                    hasIdentity = own != null,
+                )
             }
         }
 
@@ -136,6 +143,7 @@ class BackupActions(
      */
     suspend fun restore(ready: BackupCheck.Ready, mode: RestoreMode): RestoreResult {
         require(mode == RestoreMode.Merge || ready.otherIdentity) { "$mode needs another identity" }
+        require(mode != RestoreMode.Merge || ready.hasIdentity) { "no identity to merge into" }
         // Checked before adopting: a deferred restore must not switch the identity either.
         if (!backup.accepts(ready.opened)) return RestoreResult.Deferred
         if (mode != RestoreMode.Merge) identity.adopt(ready.opened.root)

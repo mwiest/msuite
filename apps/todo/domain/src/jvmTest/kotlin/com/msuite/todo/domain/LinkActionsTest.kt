@@ -13,7 +13,7 @@ import io.kotest.matchers.shouldBe
 private val identityRoot = ByteArray(SECRET_SIZE) { it.toByte() }
 private val other = ByteArray(SECRET_SIZE) { (it + 9).toByte() }
 
-/** Actions over a device that holds [stored] (or generates one when `null`). */
+/** Actions over a device that holds [stored], or no root when `null`. */
 private fun actions(stored: ByteArray? = null) =
     LinkActions(StoredIdentity(MemoryRootStore(stored)), backend = { LinkBackend(BackendType.Manual) })
 
@@ -65,6 +65,23 @@ class LinkActionsTest : StringSpec({
             LinkResult.Linked(BackendType.Manual)
 
         identity.root(KEY_GEN_V1)?.toList() shouldBe identityRoot.toList()
+    }
+
+    "a device without an identity previews a code, then takes its root and name" {
+        val code = LinkActions(
+            StoredIdentity(MemoryRootStore(identityRoot)),
+            backend = { LinkBackend(BackendType.Manual) },
+            name = { "Family" },
+        ).code().shouldNotBeNull()
+        val identity = StoredIdentity(MemoryRootStore())
+        var named: String? = null
+        val linking = LinkActions(identity, { LinkBackend(BackendType.Manual) }, onNamed = { named = it })
+
+        linking.preview(code) shouldBe LinkPreview.Ready("Family")
+        linking.link(code) shouldBe LinkResult.Linked(BackendType.Manual)
+
+        identity.root(KEY_GEN_V1)?.toList() shouldBe identityRoot.toList()
+        named shouldBe "Family"
     }
 
     "a preview reads another identity's code without adopting anything" {

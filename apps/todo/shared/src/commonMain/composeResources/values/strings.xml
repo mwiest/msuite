@@ -245,4 +245,10 @@
     <string name="onboarding_name_title">Name your identity</string>
     <string name="onboarding_name_text">A name for you or your household, like Marc or Family. Devices you link later show it, and you can change it in Settings.</string>
     <string name="onboarding_finish">Done</string>
+    <string name="onboarding_have">I already have an identity</string>
+    <string name="onboarding_have_text">Bring your tasks to this device from one you already use, or from a backup.</string>
+    <string name="onboarding_scan">Scan the code of a linked device</string>
+    <string name="onboarding_scan_summary">On that device: Settings → Identity → Link a device</string>
+    <string name="onboarding_restore_summary">A backup file and its password</string>
+    <string name="onboarding_words">Use the recovery key instead</string>
 </resources>

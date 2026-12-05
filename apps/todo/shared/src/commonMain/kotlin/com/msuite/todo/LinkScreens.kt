@@ -61,6 +61,7 @@ import com.msuite.todo.resources.linked_relay
 import com.msuite.todo.resources.linked_s3
 import com.msuite.todo.resources.linked_unknown
 import com.msuite.todo.resources.restore_done
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -107,15 +108,21 @@ fun LinkDeviceScreen(linking: LinkActions, qr: QrCodes, name: String, onBack: ()
 /**
  * Scans another identity's code and links this device to it after the confirm of decision 0033,
  * which names the identity (0095). A link or backend switch that worked ends the screen with
- * [onDone] and its message; a refusal stays here.
+ * [onDone] and its message; a refusal stays here. Onboarding passes a [scope] that outlives this
+ * screen, which leaves as soon as the root is adopted.
  */
 @Composable
-fun LinkToIdentityScreen(linking: LinkActions, qr: QrCodes, onBack: () -> Unit, onDone: (StringResource) -> Unit) {
+fun LinkToIdentityScreen(
+    linking: LinkActions,
+    qr: QrCodes,
+    onBack: () -> Unit,
+    scope: CoroutineScope = rememberCoroutineScope(),
+    onDone: (StringResource) -> Unit,
+) {
     var scanned by remember { mutableStateOf<Pair<ByteArray, LinkPreview.Ready>?>(null) }
     var switchTo by remember { mutableStateOf<Pair<ByteArray, LinkPreview.SwitchBackend>?>(null) }
     var result by remember { mutableStateOf<LinkResult?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     val finish = { outcome: LinkResult ->
         if (outcome is LinkResult.Linked || outcome is LinkResult.SwitchedBackend) {
             onDone(outcome.label())

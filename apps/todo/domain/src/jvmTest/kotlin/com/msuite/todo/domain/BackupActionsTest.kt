@@ -38,7 +38,11 @@ private class FakeFiles(var outcome: SnapshotFiles.Outcome) : SnapshotFiles {
 }
 
 /** One device: its replica, identity, settings and the actions over them. */
-private class Device(device: Long, secret: ByteArray, val files: FakeFiles = FakeFiles(SnapshotFiles.Outcome.Written)) {
+private class Device(
+    device: Long,
+    secret: ByteArray?,
+    val files: FakeFiles = FakeFiles(SnapshotFiles.Outcome.Written),
+) {
     val clock = TestClock(1_000)
     val replica =
         Replica(JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), LocalStore.Schema), DeviceId(device), clock)
@@ -95,6 +99,7 @@ class BackupActionsTest : StringSpec({
         val fresh = Device(2, otherRoot).apply { lists.createMyTasksIfMissing("Meine Aufgaben") }
         val ready = fresh.pickAndCheck(file).shouldBeInstanceOf<BackupCheck.Ready>()
         ready.otherIdentity shouldBe true
+        ready.hasIdentity shouldBe true
         ready.hasOwnData shouldBe false
         Device(3, otherRoot).apply { task("Bread") }.pickAndCheck(file)
             .shouldBeInstanceOf<BackupCheck.Ready>().hasOwnData shouldBe true
@@ -123,6 +128,20 @@ class BackupActionsTest : StringSpec({
         b.identity.root(KEY_GEN_V1)!!.toList() shouldBe otherRoot.toList()
         b.titles() shouldContainExactlyInAnyOrder listOf("Milk", "Bread")
         b.identityChanges shouldBe 0
+    }
+
+    "a device without an identity can only take the backup's" {
+        val file = backupOf(Device(1, root).apply { task("Milk") })
+        val fresh = Device(2, secret = null).apply { lists.createMyTasksIfMissing("My Tasks") }
+        val ready = fresh.pickAndCheck(file).shouldBeInstanceOf<BackupCheck.Ready>()
+        ready.hasIdentity shouldBe false
+        ready.hasOwnData shouldBe false
+        shouldThrow<IllegalArgumentException> { fresh.actions.restore(ready, RestoreMode.Merge) }
+
+        fresh.actions.restore(ready, RestoreMode.Switch) shouldBe RestoreResult.Restored
+        fresh.identity.root(KEY_GEN_V1)!!.toList() shouldBe root.toList()
+        fresh.titles() shouldBe listOf("Milk")
+        fresh.identityChanges shouldBe 1
     }
 
     "a backup of this device's own identity only merges" {

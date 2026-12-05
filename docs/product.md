@@ -9,7 +9,11 @@ self-hosted relay or an S3-compatible bucket, saves
 and restores a password-protected backup file, links a second device by QR, and shows or restores the identity's
 key as 24 recovery words.** A device without an identity (a first start) opens on a welcome
 screen ("Your tasks stay on your device. No account needed.") whose "Create a new identity" asks
-for its name (required, a placeholder but nothing prefilled) and then opens the tasks. On first
+for its name (required, a placeholder but nothing prefilled) and then opens the tasks. "I already
+have an identity" offers scanning the code of a linked device (the same confirm as in settings) or
+restoring a backup file with its password, which takes the backup's identity without asking
+whether to switch or copy (there is nothing to copy into), and from there the recovery key; once
+the device holds the identity, the tasks open. On first
 start it
 creates "My Tasks" (in the device language). The lists are tabs at the top, after a small square star tab at the very left, and the app reopens on
 the tab last shown. The star tab is no list but all starred tasks: the open ones list by list in tab order,

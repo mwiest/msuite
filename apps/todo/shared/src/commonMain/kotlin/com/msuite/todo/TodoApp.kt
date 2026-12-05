@@ -88,11 +88,7 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
     MsuiteTheme(dark, shell.wallpaperColors?.takeIf { wallpaper }?.invoke(dark)) {
         when (start) {
             null -> Unit
-
-            StartScreen.Onboarding -> OnboardingFlow { name ->
-                appScope.launch { container.names.createIdentity(name) }
-            }
-
+            StartScreen.Onboarding -> OnboardingFlow(container, shell, appScope)
             StartScreen.Tasks -> MainNavigation(container, version, shell)
         }
     }
@@ -131,7 +127,7 @@ private fun MainNavigation(container: TodoContainer, version: String, shell: She
                     }
                 }
                 composable<RecoveryRoute> {
-                    RecoveryScreen(container.linking, shell.clipboard) { nav.popBackStack() }
+                    RecoveryScreen(container.linking, shell.clipboard, onBack = { nav.popBackStack() })
                 }
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
