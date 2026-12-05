@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slice 5 of 6 done.** Started 2026-11-25.
+Status: **all 6 slices done; the device check (How to verify) is open.** Started 2026-11-25.
 
 ## Goal
 
@@ -100,9 +100,10 @@ Your tasks stay on your device. No account needed.
    "pair/group" to "link/identity" everywhere. Decision record for the name. Tests in
    `apps/todo/domain`. After it landed: `73e0e54` (record and QR, decision 0095), `b57dce0`
    (name), `948a6d4` (screen).
-6. [ ] **Onboarding.** The root is created by "Create a new identity", not on first use; linking
+6. [x] **Onboarding.** The root is created by "Create a new identity", not on first use; linking
    or restoring before any local data exists. Tests for the start-up decision (no root →
-   onboarding). After it lands: `<commit>`.
+   onboarding). After it landed: `593c0bc` (start-up decision), `af68a8b` (create),
+   `6a4aef6` (link and restore).
 
 Taken over from `v1-todo.md` → Open items (removed there): the design screen, Sync into Backup &
 Recovery, the recovery key into it, "Connected devices" (now Identity), About on its own screen,
