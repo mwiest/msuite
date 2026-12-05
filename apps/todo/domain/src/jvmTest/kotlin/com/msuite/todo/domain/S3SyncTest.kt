@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.msuite.core.crypto.BackendType
 import com.msuite.core.crypto.LinkPayload
 import com.msuite.core.crypto.S3Section
+import com.msuite.core.crypto.randomSecret
 import com.msuite.core.model.DeviceId
 import com.msuite.core.s3.S3Config
 import com.msuite.core.s3.S3Credentials
@@ -73,7 +74,7 @@ private class Fixture(
             DeviceId(1),
             TestClock(1_000),
         ),
-        identity = StoredIdentity(MemoryRootStore()),
+        identity = StoredIdentity(MemoryRootStore(randomSecret())),
         settings = TodoSettings(stored),
         folderPick = NoFolder,
         fileStoreFactory = { error("no folder") },

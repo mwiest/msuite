@@ -440,6 +440,8 @@ There is no salt — the same root and backend always produce the same QR.
   backups, old manual exports included, are not read.
 - Clients hold a set of roots keyed by `keyGen`, so rotation can come later without a format change.
 - At rest (code: `StoredIdentity` + `RootStore` in `apps/todo/domain`, `KeyStoreRootStore` in the
-  shell): the root is generated on first use, wrapped with a non-exportable AES-256-GCM key in the
+  shell): a device has no root until `StoredIdentity.create` generates one or `adopt` takes one
+  (linking, a backup, the recovery words); until then `StoredIdentity.start` says the app opens on
+  onboarding. The root is wrapped with a non-exportable AES-256-GCM key in the
   Android KeyStore, and stored in a private file (decision 0039). The database sits under the OS
   sandbox and file-based encryption.

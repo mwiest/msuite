@@ -202,7 +202,7 @@ class LinkActionsTest : StringSpec({
     }
 
     "scanning one's own code changes nothing and writes nothing" {
-        val store = MemoryRootStore()
+        val store = MemoryRootStore(identityRoot)
         val linking = LinkActions(StoredIdentity(store), backend = { LinkBackend(BackendType.Manual) })
         val code = linking.code().shouldNotBeNull()
         val saves = store.saves

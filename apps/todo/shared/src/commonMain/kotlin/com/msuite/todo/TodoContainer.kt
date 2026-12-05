@@ -21,7 +21,7 @@ class TodoContainer(
     replica: Replica,
     val settings: TodoSettings,
     files: SnapshotFiles,
-    identity: StoredIdentity,
+    val identity: StoredIdentity,
     liveSync: LiveSyncActions,
 ) {
     val lists = ListCommands(replica)

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.msuite.core.crypto.KEY_GEN_V1
 import com.msuite.core.design.MsuiteTheme
 import com.msuite.todo.domain.ThemeMode
 import com.msuite.todo.resources.Res
@@ -68,6 +69,8 @@ enum class SettingsDestination { Identity, LinkDevice, LinkToIdentity, Sync, Bac
 fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
     val myTasks = stringResource(Res.string.my_tasks)
     LaunchedEffect(container) {
+        // Until onboarding (settings plan, slice 6) creates it.
+        if (container.identity.root(KEY_GEN_V1) == null) container.identity.create()
         container.lists.createMyTasksIfMissing(myTasks)
         container.tasks.migrateDone()
     }

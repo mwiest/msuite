@@ -3,6 +3,7 @@ package com.msuite.todo.domain
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.msuite.core.crypto.BackendType
 import com.msuite.core.crypto.KEY_GEN_V1
+import com.msuite.core.crypto.randomSecret
 import com.msuite.core.model.CellKey
 import com.msuite.core.model.DeviceId
 import com.msuite.core.model.FieldId
@@ -98,7 +99,7 @@ class LiveSyncActionsTest : StringSpec({
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica,
-                identity = StoredIdentity(MemoryRootStore()),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
                 settings = settings,
                 folderPick = NoPick,
                 fileStoreFactory = { error("no folder") },
@@ -167,7 +168,7 @@ class LiveSyncActionsTest : StringSpec({
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica(),
-                identity = StoredIdentity(MemoryRootStore()),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
                 settings = settings,
                 folderPick = NoPick,
                 fileStoreFactory = { store },
@@ -197,7 +198,7 @@ class LiveSyncActionsTest : StringSpec({
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica(),
-                identity = StoredIdentity(MemoryRootStore()),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
                 settings = settings,
                 folderPick = NoPick,
                 fileStoreFactory = { store },
@@ -234,7 +235,7 @@ class LiveSyncActionsTest : StringSpec({
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica(),
-                identity = StoredIdentity(MemoryRootStore()),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
                 settings = settings,
                 folderPick = NoPick,
                 fileStoreFactory = { FlakyFileStore(PlainFileStore(tempdir())) },
@@ -268,7 +269,7 @@ class LiveSyncActionsTest : StringSpec({
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica(),
-                identity = StoredIdentity(MemoryRootStore()),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
                 settings = settings,
                 folderPick = NoPick,
                 fileStoreFactory = { FlakyFileStore(PlainFileStore(tempdir())) },
@@ -294,7 +295,7 @@ class LiveSyncActionsTest : StringSpec({
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica(),
-                identity = StoredIdentity(MemoryRootStore()),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
                 settings = settings,
                 folderPick = NoPick,
                 fileStoreFactory = { error("no folder") },
@@ -326,7 +327,7 @@ class LiveSyncActionsTest : StringSpec({
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica(),
-                identity = StoredIdentity(MemoryRootStore()),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
                 settings = TodoSettings(MapSettings()),
                 folderPick = NoPick,
                 fileStoreFactory = { error("no folder") },
@@ -344,7 +345,7 @@ class LiveSyncActionsTest : StringSpec({
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica(),
-                identity = StoredIdentity(MemoryRootStore()),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
                 settings = settings,
                 folderPick = NoPick,
                 fileStoreFactory = { FlakyFileStore(PlainFileStore(tempdir())) },
@@ -373,7 +374,7 @@ class LiveSyncActionsTest : StringSpec({
             setSyncBackend(SyncBackend.Folder("content://f"))
             setSyncBackend(SyncBackend.Relay("https://a.example"))
         }
-        val identity = StoredIdentity(MemoryRootStore())
+        val identity = StoredIdentity(MemoryRootStore(randomSecret()))
         fun CoroutineScope.live() = LiveSyncActions(
             replica = replica,
             identity = identity,
