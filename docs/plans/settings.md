@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slices 1 to 6 done; the device check (How to verify) and slices 7 to 9 are open.** Started 2026-11-25.
+Status: **slices 1 to 6 done and checked on a device (2026-12-05); slices 7 to 9 are open.** Started 2026-11-25.
 
 ## Goal
 
@@ -126,12 +126,14 @@ the identity's name. The adaptive-colors setting is slice 2.
 
 ## Open questions
 
-- Measure PBKDF2's 600 000 iterations (decision 0093) on a real low-end phone: a save took about
-  8 to 10 s on a struggling emulator, about 0.75 s on the laptop's JVM. Part of the device check.
+None open. Measured 2026-12-05: saving or restoring a backup (PBKDF2, 600 000 iterations, decision
+0093) takes about 3 s on a Motorola phone, against 8 to 10 s on a struggling emulator and about
+0.75 s on the laptop's JVM.
 
 ## How to verify
 
-On a phone, then a second device, in English and German:
+On a phone, then a second device, in English and German. All passed on 2026-12-05 (after
+`265b973`):
 
 1. **Update over an install with tasks:** the tasks open directly, no welcome screen.
 2. **Fresh start** (clear the app's data): the welcome screen. Back leaves the app. "Create a new
