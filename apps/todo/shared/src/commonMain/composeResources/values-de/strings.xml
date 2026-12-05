@@ -239,4 +239,10 @@
     <string name="identity_restore">Aus einer Sicherung wiederherstellen</string>
     <string name="identity_restore_header">Wiederherstellen</string>
     <string name="identity_restore_summary">Kein anderes Gerät zur Hand? Nutze eine Sicherungsdatei und ihr Passwort.</string>
+    <string name="onboarding_welcome">Willkommen bei ToDo</string>
+    <string name="onboarding_intro">Deine Aufgaben bleiben auf deinem Gerät. Kein Konto nötig.</string>
+    <string name="onboarding_create">Neue Identität erstellen</string>
+    <string name="onboarding_name_title">Benenne deine Identität</string>
+    <string name="onboarding_name_text">Ein Name für dich oder deinen Haushalt, etwa Marc oder Familie. Geräte, die du später verknüpfst, zeigen ihn, und du kannst ihn in den Einstellungen ändern.</string>
+    <string name="onboarding_finish">Fertig</string>
 </resources>

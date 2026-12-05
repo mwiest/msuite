@@ -239,4 +239,10 @@
     <string name="identity_restore">Restore from a backup</string>
     <string name="identity_restore_header">Restore</string>
     <string name="identity_restore_summary">No other device at hand? Use a backup file and its password.</string>
+    <string name="onboarding_welcome">Welcome to ToDo</string>
+    <string name="onboarding_intro">Your tasks stay on your device. No account needed.</string>
+    <string name="onboarding_create">Create a new identity</string>
+    <string name="onboarding_name_title">Name your identity</string>
+    <string name="onboarding_name_text">A name for you or your household, like Marc or Family. Devices you link later show it, and you can change it in Settings.</string>
+    <string name="onboarding_finish">Done</string>
 </resources>

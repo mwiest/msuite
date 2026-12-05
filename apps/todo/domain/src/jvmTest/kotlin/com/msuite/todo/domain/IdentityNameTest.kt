@@ -16,6 +16,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.yield
@@ -24,7 +25,7 @@ import java.util.Properties
 private val identityRoot = ByteArray(SECRET_SIZE) { it.toByte() }
 private val other = ByteArray(SECRET_SIZE) { (it + 9).toByte() }
 
-private class NamedDevice(root: ByteArray = identityRoot) {
+private class NamedDevice(root: ByteArray? = identityRoot) {
     val replica = Replica(
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), LocalStore.Schema),
         DeviceId(1),
@@ -78,6 +79,23 @@ class IdentityNameTest : StringSpec({
 
         names.nameIfUnnamed("Family") shouldBe false
         names.current() shouldBe "Marc"
+    }
+
+    "creating a named identity makes a root and names it" {
+        val device = NamedDevice(root = null)
+        device.names.createIdentity("  Family ")
+
+        device.identity.start.first() shouldBe StartScreen.Tasks
+        device.names.current() shouldBe "Family"
+    }
+
+    "a blank or too long name creates no identity" {
+        val device = NamedDevice(root = null)
+        shouldThrow<IllegalArgumentException> { device.names.createIdentity(" ") }
+        shouldThrow<IllegalArgumentException> {
+            device.names.createIdentity("a".repeat(MAX_IDENTITY_NAME_LENGTH + 1))
+        }
+        device.identity.start.first() shouldBe StartScreen.Onboarding
     }
 
     "the flow re-reads after a rename and after the identity changes" {

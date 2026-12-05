@@ -32,10 +32,19 @@ class IdentityNames(private val replica: Replica, private val identity: StoredId
 
     /** Renames the identity on every linked device; [name] is trimmed and can't end up blank. */
     suspend fun rename(name: String) {
-        val trimmed = name.trim()
-        require(trimmed.isNotEmpty()) { "an identity's name can't be blank" }
-        require(trimmed.length <= MAX_IDENTITY_NAME_LENGTH) { "at most $MAX_IDENTITY_NAME_LENGTH characters" }
-        replica.write(mapOf(CellKey(recordId(), CoreFields.NAME) to ValueCodec.encode(Value.Text(trimmed))))
+        replica.write(mapOf(CellKey(recordId(), CoreFields.NAME) to ValueCodec.encode(Value.Text(checked(name)))))
+    }
+
+    /** Onboarding: creates a new identity named [name]; a name [rename] refuses creates nothing. */
+    suspend fun createIdentity(name: String) {
+        checked(name)
+        identity.create()
+        rename(name)
+    }
+
+    private fun checked(name: String): String = name.trim().also {
+        require(it.isNotEmpty()) { "an identity's name can't be blank" }
+        require(it.length <= MAX_IDENTITY_NAME_LENGTH) { "at most $MAX_IDENTITY_NAME_LENGTH characters" }
     }
 
     /**

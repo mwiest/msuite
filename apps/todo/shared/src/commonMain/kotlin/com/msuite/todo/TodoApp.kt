@@ -18,11 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.msuite.core.crypto.KEY_GEN_V1
 import com.msuite.core.design.MsuiteTheme
+import com.msuite.todo.domain.StartScreen
 import com.msuite.todo.domain.ThemeMode
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.my_tasks
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.getString
@@ -69,8 +71,6 @@ enum class SettingsDestination { Identity, LinkDevice, LinkToIdentity, Sync, Bac
 fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
     val myTasks = stringResource(Res.string.my_tasks)
     LaunchedEffect(container) {
-        // Until onboarding (settings plan, slice 6) creates it.
-        if (container.identity.root(KEY_GEN_V1) == null) container.identity.create()
         container.lists.createMyTasksIfMissing(myTasks)
         container.tasks.migrateDone()
     }
@@ -81,44 +81,60 @@ fun TodoApp(container: TodoContainer, version: String, shell: ShellServices) {
         ThemeMode.Dark -> true
     }
     val wallpaper by container.settings.wallpaperColors.collectAsState()
+    // Outlives the onboarding, which leaves as soon as the root exists.
+    val appScope = rememberCoroutineScope()
+    val start by remember(container) { container.identity.start.flowOn(Dispatchers.Default) }.collectAsState(null)
 
     MsuiteTheme(dark, shell.wallpaperColors?.takeIf { wallpaper }?.invoke(dark)) {
-        CompositionLocalProvider(LocalIs24HourTime provides shell.is24HourTime) {
-            val nav = rememberNavController()
-            val snackbar = remember { SnackbarHostState() }
-            val scope = rememberCoroutineScope()
-            Box(Modifier.fillMaxSize()) {
-                NavHost(nav, startDestination = TasksRoute) {
-                    composable<TasksRoute> { TasksScreen(container) { nav.navigate(SettingsRoute) } }
-                    val open = { destination: SettingsDestination -> nav.navigate(destination.route()) }
-                    composable<SettingsRoute> {
-                        SettingsScreen(container, version, shell.wallpaperColors != null, { nav.popBackStack() }, open)
-                    }
-                    composable<SyncRoute> { SyncScreen(container) { nav.popBackStack() } }
-                    composable<BackupRoute> {
-                        BackupScreen(container, { nav.popBackStack() }) { open(SettingsDestination.Recovery) }
-                    }
-                    composable<DesignRoute> {
-                        DesignScreen(container.settings, shell.wallpaperColors != null) { nav.popBackStack() }
-                    }
-                    composable<AboutRoute> { AboutScreen(version) { nav.popBackStack() } }
-                    composable<IdentityRoute> { IdentityScreen(container, { nav.popBackStack() }, open) }
-                    composable<LinkDeviceRoute> {
-                        val name by container.names.names.collectAsState("")
-                        LinkDeviceScreen(container.linking, shell.qr, name) { nav.popBackStack() }
-                    }
-                    composable<LinkToIdentityRoute> {
-                        LinkToIdentityScreen(container.linking, shell.qr, onBack = { nav.popBackStack() }) { message ->
-                            nav.popBackStack()
-                            scope.launch { snackbar.showSnackbar(getString(message)) }
-                        }
-                    }
-                    composable<RecoveryRoute> {
-                        RecoveryScreen(container.linking, shell.clipboard) { nav.popBackStack() }
+        when (start) {
+            null -> Unit
+
+            StartScreen.Onboarding -> OnboardingFlow { name ->
+                appScope.launch { container.names.createIdentity(name) }
+            }
+
+            StartScreen.Tasks -> MainNavigation(container, version, shell)
+        }
+    }
+}
+
+@Composable
+private fun MainNavigation(container: TodoContainer, version: String, shell: ShellServices) {
+    CompositionLocalProvider(LocalIs24HourTime provides shell.is24HourTime) {
+        val nav = rememberNavController()
+        val snackbar = remember { SnackbarHostState() }
+        val scope = rememberCoroutineScope()
+        Box(Modifier.fillMaxSize()) {
+            NavHost(nav, startDestination = TasksRoute) {
+                composable<TasksRoute> { TasksScreen(container) { nav.navigate(SettingsRoute) } }
+                val open = { destination: SettingsDestination -> nav.navigate(destination.route()) }
+                composable<SettingsRoute> {
+                    SettingsScreen(container, version, shell.wallpaperColors != null, { nav.popBackStack() }, open)
+                }
+                composable<SyncRoute> { SyncScreen(container) { nav.popBackStack() } }
+                composable<BackupRoute> {
+                    BackupScreen(container, { nav.popBackStack() }) { open(SettingsDestination.Recovery) }
+                }
+                composable<DesignRoute> {
+                    DesignScreen(container.settings, shell.wallpaperColors != null) { nav.popBackStack() }
+                }
+                composable<AboutRoute> { AboutScreen(version) { nav.popBackStack() } }
+                composable<IdentityRoute> { IdentityScreen(container, { nav.popBackStack() }, open) }
+                composable<LinkDeviceRoute> {
+                    val name by container.names.names.collectAsState("")
+                    LinkDeviceScreen(container.linking, shell.qr, name) { nav.popBackStack() }
+                }
+                composable<LinkToIdentityRoute> {
+                    LinkToIdentityScreen(container.linking, shell.qr, onBack = { nav.popBackStack() }) { message ->
+                        nav.popBackStack()
+                        scope.launch { snackbar.showSnackbar(getString(message)) }
                     }
                 }
-                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+                composable<RecoveryRoute> {
+                    RecoveryScreen(container.linking, shell.clipboard) { nav.popBackStack() }
+                }
             }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
         }
     }
 }
