@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **all 6 slices done; the device check (How to verify) is open.** Started 2026-11-25.
+Status: **slices 1 to 6 done; the device check (How to verify) and slices 7 to 9 are open.** Started 2026-11-25.
 
 ## Goal
 
@@ -104,6 +104,21 @@ Your tasks stay on your device. No account needed.
    or restoring before any local data exists. Tests for the start-up decision (no root →
    onboarding). After it landed: `593c0bc` (start-up decision), `af68a8b` (create),
    `6a4aef6` (link and restore).
+7. [ ] **Identity texts and labels.** The Identity row's icon on the main list; shorter lines for
+   that row ("verknüpfte Geräte teilen deine Aufgaben") and for Link to another identity ("Einen
+   Code scannen, um Aufgaben mit den Geräten dieser Identität zu teilen"), English likewise;
+   clearer labels for the two linking rows (candidates: "Add a device" for showing the code,
+   "Switch to another identity" for scanning one, which names the consequence). Text and icons
+   only, so no test. After it lands: `<commit>`.
+8. [ ] **Sync screen layout.** Each method gets a check mark on the right instead of a radio button
+   on the left; the chosen one becomes a raised card with an extra "Details" row and a chevron that
+   opens that method's settings on its own screen, with a one-line summary of its setting, or "Not
+   configured" in red. Test: the summary comes from a function in `apps/todo/domain`. After it
+   lands: `<commit>`.
+9. [ ] **Backup card.** The dismissible card in the task list from the decisions above, shown once
+   tasks exist and neither backup nor sync does, and the hint on the Backup row. Decide first: when
+   exactly it shows, and whether dismissing it is forever. Test: the show condition in
+   `apps/todo/domain`. After it lands: `<commit>`.
 
 Taken over from `v1-todo.md` → Open items (removed there): the design screen, Sync into Backup &
 Recovery, the recovery key into it, "Connected devices" (now Identity), About on its own screen,
@@ -112,25 +127,26 @@ the identity's name. The adaptive-colors setting is slice 2.
 ## Open questions
 
 - Measure PBKDF2's 600 000 iterations (decision 0093) on a real low-end phone: a save took about
-  8 to 10 s on a struggling emulator, about 0.75 s on the laptop's JVM.
-- The backup card in the task list (deferred from slice 4): when it shows, and whether dismissing
-  it is forever.
-- Revise the Identity row's icon on the main list, and shorten its line ("verknüpfte Geräte
-  teilen deine Aufgaben") and the Link to another identity row's line ("Einen Code scannen, um
-  Aufgaben mit den Geräten dieser Identität zu teilen"), English likewise.
-- Rework the Sync screen so a method's details sit next to it: each method has a check mark on
-  the right instead of a radio button on the left; the chosen one becomes a raised card holding
-  an extra "Details" row with a chevron that opens that method's settings screen, and a one-line
-  summary of its setting, or "Not configured" in red.
-- Clearer labels for the two linking rows. Candidates: "Add a device" (this device shows the code)
-  and "Switch to another identity" (it scans one; names the consequence).
-- Automatic backups (replace the file daily) would need the password stored, wrapped under the
-  KeyStore. After v1, if at all.
+  8 to 10 s on a struggling emulator, about 0.75 s on the laptop's JVM. Part of the device check.
 
 ## How to verify
 
-On a fresh install: create an identity and name it, add tasks, save a backup with a password to
-Google Drive through the picker. Wipe the app, onboard with "I already have an identity", restore
-from the file and password: every task is back. Link a second device by QR from the Identity
-screen; it shows the identity's name, and a rename crosses. Every settings screen works in English
-and German.
+On a phone, then a second device, in English and German:
+
+1. **Update over an install with tasks:** the tasks open directly, no welcome screen.
+2. **Fresh start** (clear the app's data): the welcome screen. Back leaves the app. "Create a new
+   identity": Done stays disabled until a name is typed; turn the phone on the name page and the
+   name stays; Done opens "My Tasks", and Settings → Identity shows the name.
+3. **Backup:** add tasks, save a backup with a password to Google Drive through the picker; time
+   the save (the PBKDF2 question above).
+4. **Restore in onboarding:** clear the data, "I already have an identity" → Restore from a backup:
+   a cancelled pick changes nothing, a wrong password says so, the right one opens the tasks with
+   every task and the identity's name back, and no switch-or-copy question.
+5. **Recovery key in onboarding:** copy the words from Settings → Backup & restore → Recovery key
+   first; clear the data, restore from the words: the tasks open, and sync or a backup brings the
+   tasks themselves.
+6. **Link in onboarding:** on the second device, clear the data, scan the first device's code from
+   Settings → Identity → Link a device: "Link to *name*?", then the tasks; the name and the sync
+   method came along, and the tasks arrive with the next sync. A rename on one device reaches the
+   other.
+7. **Every settings screen** opens and returns, in both languages.

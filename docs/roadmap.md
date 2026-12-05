@@ -49,6 +49,8 @@ Deferred, each addable later without a format change unless noted:
 - Metadata mitigations: size buckets, opaque per-app namespaces, pseudonymous rotating `deviceId`
   (decisions 0009, 0029).
 - Passphrase-based recovery with Argon2id (decision 0011).
+- Automatic backups (replace the file daily): the backup password stored, wrapped under the
+  KeyStore (decision 0093).
 - SQLCipher at rest, opt-in (decision 0011; needs a native `.so`).
 - Reminders: `AlarmManager` / `WorkManager`, no FCM (decision 0014).
 - Fractional-index key rebalancing (decision 0004).
