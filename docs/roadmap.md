@@ -12,6 +12,11 @@ Upcoming work, one line each. Work with a plan links to it; the rest gets a plan
 
 After v1, roughly in this order:
 
+- Suite-wide data in a `common` namespace (`common/{groupId}/`, beside `todo/` and `notes/`),
+  synced by every app into a second replica: first the identity's name, which today sits in ToDo's
+  replica (decision 0095), so a rename in one app reaches the others. Needs a decision record (it
+  replaces part of 0095), a relay token for the `common` segment (0030) and a one-time move of the
+  existing name. Before app #2.
 - App #2, Notes, with federation: a new app imports the identity and sync settings from a sibling
   (decision 0001).
 - A per-field merge (CRDT or 3-way) for fields where LWW loss is unacceptable, e.g. a notes body
