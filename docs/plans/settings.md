@@ -120,14 +120,14 @@ Your tasks stay on your device. No account needed.
    exactly it shows, and whether dismissing it is forever. Test: the show condition in
    `apps/todo/domain`. After it lands: `<commit>`.
 
-10. [ ] **One folder for the suite.** The folder or bucket prefix the user chooses is the root of
+10. [x] **One folder for the suite.** The folder or bucket prefix the user chooses is the root of
    the whole suite; each app keeps its data in its own folder inside (`todo/`, later `notes/` and
    `common/`), as the object keys already do. Choosing a folder: the user picks the folder the sync
    tool shares, and the app uses `msuite/` inside it, created if missing, unless the picked folder
    is named `msuite` or already holds app folders, so today's setups keep working. The folder
    screen shows the resulting path; the S3 prefix is optional, with a hint that it is one folder
    for all msuite apps in a bucket shared with other things. Test: the choice in `core/sync`.
-   After it lands: `<commit>`.
+   After it landed: `2b7d842`.
 
 Taken over from `v1-todo.md` → Open items (removed there): the design screen, Sync into Backup &
 Recovery, the recovery key into it, "Connected devices" (now Identity), About on its own screen,
