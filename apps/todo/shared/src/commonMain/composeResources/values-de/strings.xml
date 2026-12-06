@@ -62,7 +62,6 @@
     <string name="folder_sync_failing">Ordner nicht erreichbar. Neuer Versuch alle 10 Sekunden; Änderungen bleiben auf diesem Gerät erhalten.</string>
     <string name="sync_backend">Synchronisierungsart</string>
     <string name="sync_backend_none">Aus</string>
-    <string name="sync_backend_none_desc">Nur dieses Gerät</string>
     <string name="sync_backend_none_hint">Änderungen bleiben auf diesem Gerät. Damit sie sicher sind, speichere unter „Sichern &amp; wiederherstellen“ eine Sicherung.</string>
     <string name="sync_backend_folder">Geteilter Ordner</string>
     <string name="sync_backend_folder_desc">Syncthing, Dropbox, Nextcloud…</string>
@@ -128,8 +127,8 @@
     <string name="source_code">Quellcode</string>
     <string name="third_party">Open-Source-Bibliotheken</string>
     <string name="third_party_licenses">Kotlin, kotlinx (coroutines, datetime, serialization, io), Compose Multiplatform (Material 3, Navigation), AndroidX, SQLDelight, multiplatform-settings, Reorderable, Ktor, OkHttp, Okio, cryptography-kotlin, Kermit, Material Icons und ZXing, alle unter der Apache License 2.0; SLF4J unter der MIT License</string>
-    <string name="sync_backend_s3">Cloud-Speicher-Bucket</string>
-    <string name="sync_backend_s3_desc">S3: Cloudflare R2, Backblaze B2, AWS…</string>
+    <string name="sync_backend_s3">Cloud-Speicher-Bucket (S3)</string>
+    <string name="sync_backend_s3_desc">Cloudflare R2, Backblaze B2, AWS…</string>
     <string name="sync_backend_s3_hint">Synchronisiere über einen S3-kompatiblen Bucket (Cloudflare R2, Backblaze B2, AWS, MinIO). Er speichert nur verschlüsselte Daten. Nutze einen Schlüssel, der nur diesen Bucket erreicht.</string>
     <string name="s3_endpoint">Endpunkt</string>
     <string name="s3_endpoint_hint">https://&lt;konto&gt;.r2.cloudflarestorage.com, ohne Pfad</string>
@@ -249,7 +248,5 @@
     <string name="onboarding_scan_summary">Auf dem Gerät: Einstellungen → Identität → Gerät hinzufügen</string>
     <string name="onboarding_restore_summary">Eine Sicherungsdatei und ihr Passwort</string>
     <string name="onboarding_words">Stattdessen den Wiederherstellungsschlüssel verwenden</string>
-    <string name="sync_details">Details</string>
-    <string name="sync_not_configured">Nicht eingerichtet</string>
-    <string name="sync_details_s3">%1$s · %2$s</string>
+    <string name="sync_settings">Einstellungen</string>
 </resources>

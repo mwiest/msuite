@@ -24,18 +24,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.msuite.core.relay.RelayRefusal
 import com.msuite.core.s3.S3Refusal
 import com.msuite.todo.domain.LiveSyncActions
 import com.msuite.todo.domain.SyncBackend
-import com.msuite.todo.domain.SyncDetails
 import com.msuite.todo.domain.SyncMethod
-import com.msuite.todo.domain.syncDetails
+import com.msuite.todo.domain.syncSettingsProblem
 import com.msuite.todo.resources.Res
-import com.msuite.todo.resources.ic_check
+import com.msuite.todo.resources.ic_check_circle
 import com.msuite.todo.resources.ic_chevron_right
+import com.msuite.todo.resources.ic_cloud_off
+import com.msuite.todo.resources.ic_cloud_sync
+import com.msuite.todo.resources.ic_dns
+import com.msuite.todo.resources.ic_error
+import com.msuite.todo.resources.ic_folder
 import com.msuite.todo.resources.relay_forbidden
 import com.msuite.todo.resources.relay_full
 import com.msuite.todo.resources.relay_too_large
@@ -48,20 +51,18 @@ import com.msuite.todo.resources.s3_wrong_region
 import com.msuite.todo.resources.sync_backend
 import com.msuite.todo.resources.sync_backend_folder_desc
 import com.msuite.todo.resources.sync_backend_none
-import com.msuite.todo.resources.sync_backend_none_desc
 import com.msuite.todo.resources.sync_backend_relay_desc
 import com.msuite.todo.resources.sync_backend_s3_desc
-import com.msuite.todo.resources.sync_details
-import com.msuite.todo.resources.sync_details_s3
-import com.msuite.todo.resources.sync_not_configured
+import com.msuite.todo.resources.sync_settings
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * The Sync screen's content: a status card for the active method (last sync, problems, Sync now),
- * then the methods. The active one is a raised card whose Details row opens its own screen
+ * then the methods. The active one is a raised card whose Settings row opens its own screen
  * ([onDetails]). Tapping a method with remembered settings switches to it; one without opens its
  * screen, and saving there switches.
  */
@@ -92,18 +93,17 @@ fun SyncBackendSection(live: LiveSyncActions, onDetails: (SyncMethod) -> Unit) {
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
     )
-    val details = syncDetails(backend, live.hasS3Secret())
+    val problem = syncSettingsProblem(backend, status, live.hasS3Secret())
     Column(
         Modifier.padding(horizontal = 8.dp).padding(bottom = 16.dp).selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         MethodOption(
+            Res.drawable.ic_cloud_off,
             Res.string.sync_backend_none,
-            Res.string.sync_backend_none_desc,
             selected = backend == SyncBackend.None,
-            details = null,
+            settings = null,
             onSelect = { live.setBackend(SyncBackend.None) },
-            onDetails = {},
         )
         val methods = listOf(
             SyncMethod.Folder to remembered.folder,
@@ -112,34 +112,40 @@ fun SyncBackendSection(live: LiveSyncActions, onDetails: (SyncMethod) -> Unit) {
         )
         methods.forEach { (method, usable) ->
             MethodOption(
+                method.icon(),
                 method.label(),
-                method.description(),
                 selected = backend.method() == method,
-                details = details,
+                settings = MethodSettings(method.description(), problem) { onDetails(method) },
                 onSelect = { if (usable == null) onDetails(method) else live.setBackend(usable) },
-                onDetails = { onDetails(method) },
             )
         }
     }
 }
 
-@Suppress("LongParameterList") // A UI row has one parameter per value and callback.
+/** The active method's Settings row: its [description], in red with an error icon on a [problem]. */
+private class MethodSettings(val description: StringResource, val problem: Boolean, val onOpen: () -> Unit)
+
 @Composable
 private fun MethodOption(
+    icon: DrawableResource,
     label: StringResource,
-    description: StringResource,
     selected: Boolean,
-    details: SyncDetails?,
+    settings: MethodSettings?,
     onSelect: () -> Unit,
-    onDetails: () -> Unit,
 ) {
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
     val option = @Composable {
         ListItem(
             headlineContent = { Text(stringResource(label)) },
-            supportingContent = { Text(stringResource(description)) },
+            leadingContent = { Icon(painterResource(icon), contentDescription = null) },
             trailingContent = if (selected) {
-                { Icon(painterResource(Res.drawable.ic_check), null, tint = MaterialTheme.colorScheme.primary) }
+                {
+                    Icon(
+                        painterResource(Res.drawable.ic_check_circle),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
             } else {
                 null
             },
@@ -153,36 +159,28 @@ private fun MethodOption(
     }
     ElevatedCard(Modifier.fillMaxWidth()) {
         option()
-        if (details != null) {
+        if (settings != null) {
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            val error = MaterialTheme.colorScheme.error
             ListItem(
-                headlineContent = { Text(stringResource(Res.string.sync_details)) },
+                headlineContent = { Text(stringResource(Res.string.sync_settings)) },
                 supportingContent = {
                     Text(
-                        details.text(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = if (details == SyncDetails.NotConfigured) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        stringResource(settings.description),
+                        color = if (settings.problem) error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                },
+                leadingContent = if (settings.problem) {
+                    { Icon(painterResource(Res.drawable.ic_error), contentDescription = null, tint = error) }
+                } else {
+                    null
                 },
                 trailingContent = { Icon(painterResource(Res.drawable.ic_chevron_right), contentDescription = null) },
                 colors = transparent,
-                modifier = Modifier.clickable(role = Role.Button, onClick = onDetails),
+                modifier = Modifier.clickable(role = Role.Button, onClick = settings.onOpen),
             )
         }
     }
-}
-
-@Composable
-private fun SyncDetails.text(): String = when (this) {
-    SyncDetails.NotConfigured -> stringResource(Res.string.sync_not_configured)
-    is SyncDetails.Folder -> path
-    is SyncDetails.Relay -> host
-    is SyncDetails.S3 -> stringResource(Res.string.sync_details_s3, bucket, host)
 }
 
 private fun SyncBackend.method(): SyncMethod? = when (this) {
@@ -190,6 +188,12 @@ private fun SyncBackend.method(): SyncMethod? = when (this) {
     is SyncBackend.Folder -> SyncMethod.Folder
     is SyncBackend.Relay -> SyncMethod.Relay
     is SyncBackend.S3 -> SyncMethod.S3
+}
+
+private fun SyncMethod.icon() = when (this) {
+    SyncMethod.Folder -> Res.drawable.ic_folder
+    SyncMethod.Relay -> Res.drawable.ic_dns
+    SyncMethod.S3 -> Res.drawable.ic_cloud_sync
 }
 
 private fun SyncMethod.description() = when (this) {

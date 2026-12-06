@@ -20,8 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.msuite.todo.domain.LiveSyncActions
 import com.msuite.todo.domain.RelaySetupError
 import com.msuite.todo.domain.SyncBackend
-import com.msuite.todo.domain.SyncDetails
-import com.msuite.todo.domain.syncDetails
+import com.msuite.todo.domain.folderPath
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.folder_pick
 import com.msuite.todo.resources.folder_pick_hint
@@ -49,11 +48,10 @@ fun SyncFolderScreen(live: LiveSyncActions, onBack: () -> Unit, onDone: () -> Un
     val scope = rememberCoroutineScope()
     SyncMethodScaffold(stringResource(Res.string.sync_backend_folder), onBack) {
         Hint(stringResource(Res.string.folder_pick_hint))
-        val folder = (backend as? SyncBackend.Folder)?.let { syncDetails(it, hasS3Secret = false) }
-        if (folder is SyncDetails.Folder) {
+        (backend as? SyncBackend.Folder)?.uri?.takeIf { it.isNotBlank() }?.let { uri ->
             Text(stringResource(Res.string.folder_sync_configured), style = MaterialTheme.typography.bodyMedium)
             Text(
-                folder.path,
+                folderPath(uri),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),

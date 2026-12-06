@@ -62,7 +62,6 @@
     <string name="folder_sync_failing">Can't reach the folder. Retrying every 10 seconds; your changes are kept on this device.</string>
     <string name="sync_backend">Sync method</string>
     <string name="sync_backend_none">Off</string>
-    <string name="sync_backend_none_desc">Only this device</string>
     <string name="sync_backend_none_hint">Changes stay on this device. To keep them safe, save a backup under Backup &amp; restore.</string>
     <string name="sync_backend_folder">Shared folder</string>
     <string name="sync_backend_folder_desc">Syncthing, Dropbox, Nextcloud…</string>
@@ -128,8 +127,8 @@
     <string name="source_code">Source code</string>
     <string name="third_party">Open-source libraries</string>
     <string name="third_party_licenses">Kotlin, kotlinx (coroutines, datetime, serialization, io), Compose Multiplatform (Material 3, Navigation), AndroidX, SQLDelight, multiplatform-settings, Reorderable, Ktor, OkHttp, Okio, cryptography-kotlin, Kermit, Material icons and ZXing, all under the Apache License 2.0; SLF4J under the MIT License</string>
-    <string name="sync_backend_s3">Cloud storage bucket</string>
-    <string name="sync_backend_s3_desc">S3: Cloudflare R2, Backblaze B2, AWS…</string>
+    <string name="sync_backend_s3">Cloud storage bucket (S3)</string>
+    <string name="sync_backend_s3_desc">Cloudflare R2, Backblaze B2, AWS…</string>
     <string name="sync_backend_s3_hint">Sync through an S3-compatible bucket (Cloudflare R2, Backblaze B2, AWS, MinIO). It stores only encrypted data. Use a key that can reach only this bucket.</string>
     <string name="s3_endpoint">Endpoint</string>
     <string name="s3_endpoint_hint">https://&lt;account&gt;.r2.cloudflarestorage.com, without a path</string>
@@ -249,7 +248,5 @@
     <string name="onboarding_scan_summary">On that device: Settings → Identity → Add a device</string>
     <string name="onboarding_restore_summary">A backup file and its password</string>
     <string name="onboarding_words">Use the recovery key instead</string>
-    <string name="sync_details">Details</string>
-    <string name="sync_not_configured">Not configured</string>
-    <string name="sync_details_s3">%1$s · %2$s</string>
+    <string name="sync_settings">Settings</string>
 </resources>

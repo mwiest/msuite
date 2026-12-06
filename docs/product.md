@@ -37,13 +37,14 @@ with the camera, asks "Link to *name*?" and says this device's tasks move into t
 are shared (a link or switch that worked returns and says so in a snackbar). A last section, Restore,
 opens Backup & restore. Sync starts with a card for the active method: its name, the last sync (local date and time, on
 the device's 12- or 24-hour clock) or why it is failing, and Sync now; with sync off, it says the
-tasks stay on this device. Below it the methods, each with a line in plain words (Off: only this
-device; Shared folder: Syncthing, Dropbox, Nextcloud…; Your own relay server; Cloud storage bucket:
-S3 such as Cloudflare R2, Backblaze B2 or AWS). The active method carries a check mark and is a
-raised card with a Details row: where it syncs (the folder's path, the relay's host, or bucket and
-host), or "Not configured" in red when it lacks something (a bucket secret this device lost).
-Tapping a method with remembered settings switches to it; one without opens its screen. Details
-opens the method's own screen, which picks the folder, takes the relay's https address, or takes a bucket's endpoint,
+tasks stay on this device. Below it the methods, each a name with an icon (Off; Shared folder;
+Your own relay server; Cloud storage bucket (S3)). The active method carries a filled check mark and
+is a raised card with a Settings row whose line says in plain words what the method is (Syncthing,
+Dropbox, Nextcloud…; A small server you run yourself; Cloudflare R2, Backblaze B2, AWS…); it turns
+red with an error icon when the settings need the user (something missing, such as a bucket secret
+this device lost, or the relay or bucket refusing them). Tapping a method with remembered settings
+switches to it; one without opens its screen. Settings opens the method's own screen, which shows
+the chosen folder's path and picks another, takes the relay's https address, or takes a bucket's endpoint,
 region, bucket name, optional folder and access key pair (the secret is never shown again: the form
 says it is stored on the device and offers Change to replace it; Connect first checks that it can read, write and
 delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once and returns), shows the group ID an operator's allowlist needs. The reasons for failing are: folder, relay or bucket unreachable, key refused, registration refused,
