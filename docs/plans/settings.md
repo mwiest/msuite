@@ -108,12 +108,13 @@ Your tasks stay on your device. No account needed.
    devices" ("Marc · deine Geräte"; unnamed: "Shared by your linked devices"); the linking rows
    become **Add a device** and **Switch to another identity** under "Devices", the scan line "Scan
    the code of one of its devices". Text and icons only, so no test. After it landed: `4865513`.
-8. [x] **Sync screen layout.** Each method gets a check mark on the right instead of a radio button
-   on the left; the active one is a raised card with a "Details" row (the folder's path, the
-   relay's host, or bucket and host, or "Not configured" in red) and a chevron that opens that
-   method's own screen. Tapping a method with remembered settings switches to it, one without opens
-   its screen, so the check mark always shows the method that syncs. Test: `syncDetails()` in
-   `apps/todo/domain`. After it landed: `6d7b885`.
+8. [x] **Sync screen layout.** Each method is its name and an icon, with a filled check mark on
+   the right instead of a radio button on the left; the active one is a raised card with a
+   "Settings" row (the method's description, red with an error icon when its settings need the
+   user) and a chevron that opens that method's own screen. Tapping a method with remembered
+   settings switches to it, one without opens its screen, so the check mark always shows the method
+   that syncs. Test: `syncSettingsProblem()` in `apps/todo/domain`. After it landed: `6d7b885`,
+   `54dd056` (icons, Settings row).
 9. [ ] **Backup card.** The dismissible card in the task list from the decisions above, shown once
    tasks exist and neither backup nor sync does, and the hint on the Backup row. Decide first: when
    exactly it shows, and whether dismissing it is forever. Test: the show condition in
