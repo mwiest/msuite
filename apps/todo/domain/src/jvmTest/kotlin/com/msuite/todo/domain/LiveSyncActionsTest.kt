@@ -59,7 +59,7 @@ private class FlakyFileStore(private val inner: FileStore) : FileStore {
 }
 
 private object NoPick : FolderPick {
-    override suspend fun pick(): String? = null
+    override suspend fun pick(): PickedFolder? = null
 }
 
 private class CountingPlug(private val inner: BackendPlug = MemoryPlug()) : BackendPlug {
@@ -222,9 +222,9 @@ class LiveSyncActionsTest : StringSpec({
         }
     }
 
-    "picking a folder chooses it and says so; a cancelled pick keeps the backend" {
+    "picking a folder chooses it; a cancelled or unusable pick keeps the backend" {
         val settings = TodoSettings(MapSettings())
-        var picked: String? = null
+        var picked: PickedFolder? = null
         coroutineScope {
             val live = LiveSyncActions(
                 replica = replica(),
@@ -236,11 +236,15 @@ class LiveSyncActionsTest : StringSpec({
                 fileStoreFactory = { PlainFileStore(tempdir()) },
                 scope = this,
             )
-            live.pickFolder() shouldBe false
+            live.pickFolder() shouldBe null
             live.backend.value shouldBe SyncBackend.None
 
-            picked = "content://folder"
-            live.pickFolder() shouldBe true
+            picked = PickedFolder.Unusable
+            live.pickFolder() shouldBe PickedFolder.Unusable
+            live.backend.value shouldBe SyncBackend.None
+
+            picked = PickedFolder.Folder("content://folder")
+            live.pickFolder() shouldBe picked
             live.backend.value shouldBe SyncBackend.Folder("content://folder")
             live.setBackend(SyncBackend.None)
         }

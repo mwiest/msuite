@@ -26,12 +26,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.msuite.todo.domain.LiveSyncActions
+import com.msuite.todo.domain.PickedFolder
 import com.msuite.todo.domain.RelaySetupError
 import com.msuite.todo.domain.SyncBackend
 import com.msuite.todo.domain.folderPath
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.folder_pick
 import com.msuite.todo.resources.folder_pick_hint
+import com.msuite.todo.resources.folder_pick_msuite
+import com.msuite.todo.resources.folder_pick_same
+import com.msuite.todo.resources.folder_pick_unusable
 import com.msuite.todo.resources.folder_sync_configured
 import com.msuite.todo.resources.ic_check_circle
 import com.msuite.todo.resources.relay_identity_id
@@ -55,16 +59,30 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
 
-/** The shared folder's screen: what to pick, the current folder, and the picker; picking one returns ([onDone]). */
+/**
+ * The shared folder's screen: what to pick, the current folder, and the picker; picking one returns ([onDone]), a
+ * folder where no `msuite` folder could be made says so.
+ */
 @Composable
 fun SyncFolderScreen(live: LiveSyncActions, onBack: () -> Unit, onDone: () -> Unit) {
     val backend by live.backend.collectAsState()
     var busy by remember { mutableStateOf(false) }
+    var unusable by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     SyncMethodScaffold(stringResource(Res.string.sync_backend_folder), onBack) {
-        Hint(stringResource(Res.string.folder_pick_hint))
+        Text(
+            stringResource(Res.string.folder_pick_hint),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        Hint(stringResource(Res.string.folder_pick_same))
+        Hint(stringResource(Res.string.folder_pick_msuite))
         (backend as? SyncBackend.Folder)?.uri?.takeIf { it.isNotBlank() }?.let { uri ->
-            Text(stringResource(Res.string.folder_sync_configured), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(Res.string.folder_sync_configured),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
             Text(
                 folderPath(uri),
                 style = MaterialTheme.typography.bodySmall,
@@ -79,11 +97,20 @@ fun SyncFolderScreen(live: LiveSyncActions, onBack: () -> Unit, onDone: () -> Un
                     busy = true
                     val picked = live.pickFolder()
                     busy = false
-                    if (picked) onDone()
+                    unusable = picked == PickedFolder.Unusable
+                    if (picked is PickedFolder.Folder) onDone()
                 }
             },
         ) {
             Text(stringResource(Res.string.folder_pick))
+        }
+        if (unusable) {
+            Text(
+                stringResource(Res.string.folder_pick_unusable),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
     }
 }

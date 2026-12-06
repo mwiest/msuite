@@ -31,7 +31,7 @@ import java.util.Properties
 private val backend = SyncBackend.S3("https://acc.r2.cloudflarestorage.com", "auto", "msuite", "todo", "AKID")
 
 private object NoFolder : FolderPick {
-    override suspend fun pick(): String? = null
+    override suspend fun pick(): PickedFolder? = null
 }
 
 /** Records every plug it builds; each one is [plug], or throws [error] (or [putError], [deleteError]) while set. */

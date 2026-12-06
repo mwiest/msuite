@@ -55,7 +55,7 @@
     <string name="sync">Sync</string>
     <string name="folder_sync_configured">Syncing with folder:</string>
     <string name="folder_pick">Pick folder</string>
-    <string name="folder_pick_hint">Pick the folder your sync tool shares (Syncthing, Nextcloud, Dropbox…). All msuite apps use an \"msuite\" folder inside it, created if missing, and ToDo keeps its data in \"todo\" within. A folder named msuite, or one that already holds msuite data, is used as it is.</string>
+    <string name="folder_pick_hint">Choose the folder your sync app shares, such as Syncthing, Dropbox or Nextcloud.</string>
     <string name="folder_looks_empty">The folder looks empty, although this device synced through it before. Maybe the app lost access to it, or the sync app hides it. Nothing is deleted or re-sent until you confirm.</string>
     <string name="relay_looks_empty">The relay looks empty, although this device synced through it before. Nothing is deleted or re-sent until you confirm.</string>
     <string name="sync_confirm_empty">It really is empty</string>
@@ -252,4 +252,7 @@
     <string name="sync_checking">Checking read, write and delete…</string>
     <string name="sync_connection_works">Connection works</string>
     <string name="s3_prefix_hint">Only if the bucket also holds other data: one folder for all msuite apps. ToDo keeps its data in \"todo\" within.</string>
+    <string name="folder_pick_same">Using other msuite apps? Choose the same folder as there.</string>
+    <string name="folder_pick_msuite">ToDo keeps its data in an “msuite” folder inside it and creates that folder if needed.</string>
+    <string name="folder_pick_unusable">ToDo couldn't create an “msuite” folder there. Choose another folder, or create “msuite” yourself and choose it.</string>
 </resources>

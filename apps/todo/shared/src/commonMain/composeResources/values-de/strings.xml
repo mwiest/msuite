@@ -55,7 +55,7 @@
     <string name="sync">Synchronisierung</string>
     <string name="folder_sync_configured">Synchronisierung mit Ordner:</string>
     <string name="folder_pick">Ordner wählen</string>
-    <string name="folder_pick_hint">Wähle den Ordner, den dein Sync-Tool teilt (Syncthing, Nextcloud, Dropbox…). Alle msuite-Apps nutzen darin einen Ordner „msuite“, der bei Bedarf angelegt wird, und ToDo legt seine Daten dort unter „todo“ ab. Ein Ordner namens msuite oder einer, der schon msuite-Daten enthält, wird direkt verwendet.</string>
+    <string name="folder_pick_hint">Wähle den Ordner, den deine Sync-App teilt, etwa Syncthing, Dropbox oder Nextcloud.</string>
     <string name="folder_looks_empty">Der Ordner wirkt leer, obwohl dieses Gerät schon darüber synchronisiert hat. Vielleicht hat die App den Zugriff verloren oder die Sync-App blendet ihn aus. Nichts wird gelöscht oder neu gesendet, bis du es bestätigst.</string>
     <string name="relay_looks_empty">Das Relay wirkt leer, obwohl dieses Gerät schon darüber synchronisiert hat. Nichts wird gelöscht oder neu gesendet, bis du es bestätigst.</string>
     <string name="sync_confirm_empty">Ja, wirklich leer</string>
@@ -252,4 +252,7 @@
     <string name="sync_checking">Prüfe Lesen, Schreiben und Löschen…</string>
     <string name="sync_connection_works">Verbindung funktioniert</string>
     <string name="s3_prefix_hint">Nur wenn der Bucket auch andere Daten enthält: ein Ordner für alle msuite-Apps. ToDo legt seine Daten darin unter „todo“ ab.</string>
+    <string name="folder_pick_same">Nutzt du andere msuite-Apps? Wähle denselben Ordner wie dort.</string>
+    <string name="folder_pick_msuite">ToDo speichert seine Daten darin in einem Ordner „msuite“ und legt ihn bei Bedarf an.</string>
+    <string name="folder_pick_unusable">ToDo konnte dort keinen Ordner „msuite“ anlegen. Wähle einen anderen Ordner oder lege „msuite“ selbst an und wähle ihn.</string>
 </resources>

@@ -250,7 +250,9 @@ own `{appId}/` folder inside, so every app of a group can point at the same plac
 on Android (`SafFolderPick`) stores the suite folder: the picked folder when it is named `msuite` or
 already holds an app's folder (`todo`, `notes`, `contacts`, `calendar`, `common`), else an `msuite`
 folder inside it, reused or created (`suiteFolderIn()` in `core/sync`). That folder is a document
-URI inside the picked tree, so the tree's persisted permission covers it. An S3 prefix is optional
+URI inside the picked tree, so the tree's persisted permission covers it. If it can't be created,
+the pick is `PickedFolder.Unusable`: the backend stays, and the folder screen says so, never
+falling back to the picked folder. An S3 prefix is optional
 and names the suite's folder in a bucket that holds other data too.
 
 | Plug | One batch is | Namespace is | Atomic publish | Create-only | `list` |

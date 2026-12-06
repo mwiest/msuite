@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
 import com.msuite.core.sync.suiteFolderIn
 import com.msuite.todo.domain.FolderPick
+import com.msuite.todo.domain.PickedFolder
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,23 +45,28 @@ class SafFolderPick(private val activity: ComponentActivity) : FolderPick {
             }
         }
 
-    override suspend fun pick(): String? {
+    override suspend fun pick(): PickedFolder? {
         val deferred = CompletableDeferred<String?>()
         // Cancel any previous pending pick (user rotation while picker was open)
         pendingPick?.complete(null)
         pendingPick = deferred
         openTree.launch(null)
         val tree = deferred.await() ?: return null
-        return withContext(Dispatchers.IO) { suiteFolder(Uri.parse(tree)).toString() }
+        return withContext(Dispatchers.IO) { suiteFolder(Uri.parse(tree)) }
     }
 
-    /** A document URI inside the picked tree, so the tree's permission covers it. */
-    private fun suiteFolder(tree: Uri): Uri {
-        val picked = DocumentFile.fromTreeUri(activity, tree) ?: return tree
+    /** The picked tree, or a document URI inside it (so the tree's permission covers it); never a non-suite root. */
+    private fun suiteFolder(tree: Uri): PickedFolder {
+        val picked = DocumentFile.fromTreeUri(activity, tree) ?: return PickedFolder.Unusable
         val folders = picked.listFiles().filter { it.isDirectory }
-        val folder = suiteFolderIn(picked.name, folders.mapNotNull { it.name })?.let { inside ->
+        val inside = suiteFolderIn(picked.name, folders.mapNotNull { it.name })
+        val folder = if (inside ==
+            null
+        ) {
+            picked
+        } else {
             folders.firstOrNull { it.name == inside } ?: picked.createDirectory(inside)
         }
-        return folder?.uri ?: tree
+        return folder?.let { PickedFolder.Folder(it.uri.toString()) } ?: PickedFolder.Unusable
     }
 }
