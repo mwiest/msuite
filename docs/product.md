@@ -46,8 +46,8 @@ this device lost, or the relay or bucket refusing them). Tapping a method with r
 switches to it; one without opens its screen. Settings opens the method's own screen, which shows
 the chosen folder's path and picks another, takes the relay's https address, or takes a bucket's endpoint,
 region, bucket name, optional folder and access key pair (the secret is never shown again: the form
-says it is stored on the device and offers Change to replace it; Connect first checks that it can read, write and
-delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once and returns), shows the group ID an operator's allowlist needs. The reasons for failing are: folder, relay or bucket unreachable, key refused, registration refused,
+says it is stored on the device and offers Change to replace it; Test and connect first checks, saying so below the button, that it can read, write and
+delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once, says the connection works and returns), shows the group ID an operator's allowlist needs. The reasons for failing are: folder, relay or bucket unreachable, key refused, registration refused,
 namespace full, access key rejected or not allowed, no such bucket, wrong region, device clock
 off, or a bucket secret this device no longer has. Backup & restore saves
 the tasks and the identity to one file the user picks, protected by a password of at least 10

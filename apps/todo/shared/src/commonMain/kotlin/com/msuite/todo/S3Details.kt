@@ -28,7 +28,6 @@ import com.msuite.todo.domain.S3SetupError
 import com.msuite.todo.domain.SyncBackend
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.ic_check
-import com.msuite.todo.resources.relay_save
 import com.msuite.todo.resources.s3_access_key
 import com.msuite.todo.resources.s3_bucket
 import com.msuite.todo.resources.s3_endpoint
@@ -46,7 +45,6 @@ import com.msuite.todo.resources.s3_secret_missing
 import com.msuite.todo.resources.s3_secret_on_device
 import com.msuite.todo.resources.s3_secret_stored
 import com.msuite.todo.resources.sync_backend_s3_hint
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -85,7 +83,8 @@ internal fun S3Details(
     live: LiveSyncActions,
     onSaved: () -> Unit,
 ) {
-    var busy by remember { mutableStateOf(false) }
+    val connecting = remember { mutableStateOf(Connecting.Idle) }
+    val busy = connecting.value != Connecting.Idle
     val scope = rememberCoroutineScope()
     val secretState = live.s3Secret(backend)
     var endpoint by remember(initial) { mutableStateOf(initial.endpoint) }
@@ -134,28 +133,12 @@ internal fun S3Details(
             modifier = Modifier.padding(vertical = 4.dp),
         )
     }
-    Button(
-        enabled = !busy,
-        onClick = {
-            val typed = SyncBackend.S3(
-                endpoint.trim(),
-                region.trim(),
-                bucket.trim(),
-                prefix.trim(),
-                accessKey.trim(),
-            )
-            scope.launch {
-                busy = true
-                try {
-                    error = live.connectS3(typed, secret)
-                } finally {
-                    busy = false
-                }
-                if (error == null) onSaved()
-            }
-        },
-    ) {
-        Text(stringResource(Res.string.relay_save))
+    ConnectButton(connecting.value) {
+        val typed = SyncBackend.S3(endpoint.trim(), region.trim(), bucket.trim(), prefix.trim(), accessKey.trim())
+        scope.testAndConnect(connecting, onSaved) {
+            error = live.connectS3(typed, secret)
+            error == null
+        }
     }
 }
 

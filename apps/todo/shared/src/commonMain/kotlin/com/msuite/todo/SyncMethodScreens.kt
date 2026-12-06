@@ -1,13 +1,20 @@
 package com.msuite.todo
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +22,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.msuite.todo.domain.LiveSyncActions
@@ -25,6 +33,7 @@ import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.folder_pick
 import com.msuite.todo.resources.folder_pick_hint
 import com.msuite.todo.resources.folder_sync_configured
+import com.msuite.todo.resources.ic_check_circle
 import com.msuite.todo.resources.relay_identity_id
 import com.msuite.todo.resources.relay_identity_id_hint
 import com.msuite.todo.resources.relay_probe_unreachable
@@ -37,8 +46,14 @@ import com.msuite.todo.resources.sync_backend_folder
 import com.msuite.todo.resources.sync_backend_relay
 import com.msuite.todo.resources.sync_backend_relay_hint
 import com.msuite.todo.resources.sync_backend_s3
+import com.msuite.todo.resources.sync_checking
+import com.msuite.todo.resources.sync_connection_works
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.seconds
 
 /** The shared folder's screen: what to pick, the current folder, and the picker; picking one returns ([onDone]). */
 @Composable
@@ -81,7 +96,7 @@ fun SyncFolderScreen(live: LiveSyncActions, onBack: () -> Unit, onDone: () -> Un
 fun SyncRelayScreen(live: LiveSyncActions, onBack: () -> Unit, onDone: () -> Unit) {
     var url by remember { mutableStateOf(live.remembered.value.relay?.url.orEmpty()) }
     var error by remember { mutableStateOf<RelaySetupError?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    val connecting = remember { mutableStateOf(Connecting.Idle) }
     val scope = rememberCoroutineScope()
     val groupId by produceState<String?>(initialValue = null, key1 = live) { value = live.groupId() }
     SyncMethodScaffold(stringResource(Res.string.sync_backend_relay), onBack) {
@@ -98,21 +113,11 @@ fun SyncRelayScreen(live: LiveSyncActions, onBack: () -> Unit, onDone: () -> Uni
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(
-            enabled = !busy,
-            onClick = {
-                scope.launch {
-                    busy = true
-                    try {
-                        error = live.connectRelay(url)
-                    } finally {
-                        busy = false
-                    }
-                    if (error == null) onDone()
-                }
-            },
-        ) {
-            Text(stringResource(Res.string.relay_save))
+        ConnectButton(connecting.value) {
+            scope.testAndConnect(connecting, onDone) {
+                error = live.connectRelay(url)
+                error == null
+            }
         }
         groupId?.let {
             Text(
@@ -136,6 +141,64 @@ fun SyncS3Screen(live: LiveSyncActions, onBack: () -> Unit, onDone: () -> Unit) 
     val remembered by live.remembered.collectAsState()
     SyncMethodScaffold(stringResource(Res.string.sync_backend_s3), onBack) {
         S3Details(initial = remembered.s3Draft(), backend = backend, live = live, onSaved = onDone)
+    }
+}
+
+/** What [ConnectButton] is doing: nothing, checking the relay or bucket, or showing that it works. */
+internal enum class Connecting { Idle, Checking, Works }
+
+private val WORKS_SHOWN = 1.2.seconds
+
+/** Runs [connect], which checks before it switches; on success shows that it works for a moment, then [onDone]. */
+internal fun CoroutineScope.testAndConnect(
+    state: MutableState<Connecting>,
+    onDone: () -> Unit,
+    connect: suspend () -> Boolean,
+) = launch {
+    state.value = Connecting.Checking
+    val works = try {
+        connect()
+    } finally {
+        state.value = Connecting.Idle
+    }
+    if (works) {
+        state.value = Connecting.Works
+        delay(WORKS_SHOWN)
+        onDone()
+    }
+}
+
+/** Test and connect, with a line below while it checks and once it works. */
+@Composable
+internal fun ConnectButton(state: Connecting, onClick: () -> Unit) {
+    Button(enabled = state == Connecting.Idle, onClick = onClick) {
+        Text(stringResource(Res.string.relay_save))
+    }
+    if (state == Connecting.Idle) return
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+        if (state == Connecting.Checking) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                painterResource(Res.drawable.ic_check_circle),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            stringResource(
+                if (state ==
+                    Connecting.Checking
+                ) {
+                    Res.string.sync_checking
+                } else {
+                    Res.string.sync_connection_works
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

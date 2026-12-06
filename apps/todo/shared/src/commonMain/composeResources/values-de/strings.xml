@@ -72,7 +72,7 @@
     <string name="relay_url_hint">https://relay.example (das Relay selbst spricht HTTP hinter einem TLS-Proxy)</string>
     <string name="relay_url_invalid">Gib eine https://-Adresse ein.</string>
     <string name="relay_url_insecure">Diese Version akzeptiert nur https://-Adressen.</string>
-    <string name="relay_save">Verbinden</string>
+    <string name="relay_save">Prüfen und verbinden</string>
     <string name="relay_identity_id">Identitäts-ID: %1$s</string>
     <string name="relay_identity_id_hint">Gib diese ID dem Relay-Betreiber, wenn das Relay eine Allowlist hat.</string>
     <string name="relay_unreachable">Relay nicht erreichbar. Neuer Versuch alle 10 Sekunden; Änderungen bleiben auf diesem Gerät erhalten.</string>
@@ -249,4 +249,6 @@
     <string name="onboarding_restore_summary">Eine Sicherungsdatei und ihr Passwort</string>
     <string name="onboarding_words">Stattdessen den Wiederherstellungsschlüssel verwenden</string>
     <string name="sync_settings">Einstellungen</string>
+    <string name="sync_checking">Prüfe Lesen, Schreiben und Löschen…</string>
+    <string name="sync_connection_works">Verbindung funktioniert</string>
 </resources>
