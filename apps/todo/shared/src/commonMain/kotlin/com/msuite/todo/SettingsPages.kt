@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.msuite.todo.domain.SyncMethod
 import com.msuite.todo.domain.ThemeMode
 import com.msuite.todo.domain.TodoSettings
 import com.msuite.todo.resources.Res
@@ -38,9 +39,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun SyncScreen(container: TodoContainer, onBack: () -> Unit) {
+fun SyncScreen(container: TodoContainer, onBack: () -> Unit, onDetails: (SyncMethod) -> Unit) {
     SettingsScaffold(stringResource(Res.string.sync), onBack) {
-        SyncBackendSection(container.live)
+        SyncBackendSection(container.live, onDetails)
     }
 }
 

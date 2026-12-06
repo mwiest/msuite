@@ -20,6 +20,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.msuite.core.design.MsuiteTheme
 import com.msuite.todo.domain.StartScreen
+import com.msuite.todo.domain.SyncMethod
 import com.msuite.todo.domain.ThemeMode
 import com.msuite.todo.resources.Res
 import com.msuite.todo.resources.my_tasks
@@ -50,6 +51,15 @@ private data object RecoveryRoute
 
 @Serializable
 private data object SyncRoute
+
+@Serializable
+private data object SyncFolderRoute
+
+@Serializable
+private data object SyncRelayRoute
+
+@Serializable
+private data object SyncS3Route
 
 @Serializable
 private data object BackupRoute
@@ -107,7 +117,21 @@ private fun MainNavigation(container: TodoContainer, version: String, shell: She
                 composable<SettingsRoute> {
                     SettingsScreen(container, version, shell.wallpaperColors != null, { nav.popBackStack() }, open)
                 }
-                composable<SyncRoute> { SyncScreen(container) { nav.popBackStack() } }
+                composable<SyncRoute> {
+                    SyncScreen(container, { nav.popBackStack() }) { method ->
+                        nav.navigate(
+                            when (method) {
+                                SyncMethod.Folder -> SyncFolderRoute
+                                SyncMethod.Relay -> SyncRelayRoute
+                                SyncMethod.S3 -> SyncS3Route
+                            },
+                        )
+                    }
+                }
+                val back = { nav.popBackStack() }
+                composable<SyncFolderRoute> { SyncFolderScreen(container.live, { back() }) { back() } }
+                composable<SyncRelayRoute> { SyncRelayScreen(container.live, { back() }) { back() } }
+                composable<SyncS3Route> { SyncS3Screen(container.live, { back() }) { back() } }
                 composable<BackupRoute> {
                     BackupScreen(container, { nav.popBackStack() }) { open(SettingsDestination.Recovery) }
                 }

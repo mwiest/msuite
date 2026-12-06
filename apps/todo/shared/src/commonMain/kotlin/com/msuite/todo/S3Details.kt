@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,7 @@ import com.msuite.todo.resources.s3_secret_missing
 import com.msuite.todo.resources.s3_secret_on_device
 import com.msuite.todo.resources.s3_secret_stored
 import com.msuite.todo.resources.sync_backend_s3_hint
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -81,9 +83,10 @@ internal fun S3Details(
     initial: SyncBackend.S3,
     backend: SyncBackend,
     live: LiveSyncActions,
-    busy: Boolean,
-    runBusy: (suspend () -> Unit) -> Unit,
+    onSaved: () -> Unit,
 ) {
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val secretState = live.s3Secret(backend)
     var endpoint by remember(initial) { mutableStateOf(initial.endpoint) }
     var region by remember(initial) { mutableStateOf(initial.region) }
@@ -141,12 +144,14 @@ internal fun S3Details(
                 prefix.trim(),
                 accessKey.trim(),
             )
-            runBusy {
-                error = live.connectS3(typed, secret)
-                if (error == null) {
-                    secret = ""
-                    changingSecret = false
+            scope.launch {
+                busy = true
+                try {
+                    error = live.connectS3(typed, secret)
+                } finally {
+                    busy = false
                 }
+                if (error == null) onSaved()
             }
         },
     ) {

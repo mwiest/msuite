@@ -39,10 +39,14 @@ opens Backup & restore. Sync starts with a card for the active method: its name,
 the device's 12- or 24-hour clock) or why it is failing, and Sync now; with sync off, it says the
 tasks stay on this device. Below it the methods, each with a line in plain words (Off: only this
 device; Shared folder: Syncthing, Dropbox, Nextcloud…; Your own relay server; Cloud storage bucket:
-S3 such as Cloudflare R2, Backblaze B2 or AWS), and the chosen one's form, which picks the folder, takes the relay's https address, or takes a bucket's endpoint,
+S3 such as Cloudflare R2, Backblaze B2 or AWS). The active method carries a check mark and is a
+raised card with a Details row: where it syncs (the folder's path, the relay's host, or bucket and
+host), or "Not configured" in red when it lacks something (a bucket secret this device lost).
+Tapping a method with remembered settings switches to it; one without opens its screen. Details
+opens the method's own screen, which picks the folder, takes the relay's https address, or takes a bucket's endpoint,
 region, bucket name, optional folder and access key pair (the secret is never shown again: the form
 says it is stored on the device and offers Change to replace it; Connect first checks that it can read, write and
-delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once), shows the group ID an operator's allowlist needs. The reasons for failing are: folder, relay or bucket unreachable, key refused, registration refused,
+delete on the relay or bucket and, if not, says why and keeps the current method; if so, it syncs at once and returns), shows the group ID an operator's allowlist needs. The reasons for failing are: folder, relay or bucket unreachable, key refused, registration refused,
 namespace full, access key rejected or not allowed, no such bucket, wrong region, device clock
 off, or a bucket secret this device no longer has. Backup & restore saves
 the tasks and the identity to one file the user picks, protected by a password of at least 10

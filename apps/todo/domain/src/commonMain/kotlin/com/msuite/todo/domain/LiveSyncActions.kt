@@ -156,10 +156,11 @@ class LiveSyncActions(
     private var pollingJob: Job? = null
     private var pollingWanted = false
 
-    /** Opens the folder picker, switches to the folder, and starts its sync. */
-    suspend fun pickFolder() {
-        val uri = folderPick.pick() ?: return
+    /** Opens the folder picker, switches to the folder, and starts its sync; `false` if the pick was cancelled. */
+    suspend fun pickFolder(): Boolean {
+        val uri = folderPick.pick() ?: return false
         setBackend(SyncBackend.Folder(uri))
+        return true
     }
 
     /**

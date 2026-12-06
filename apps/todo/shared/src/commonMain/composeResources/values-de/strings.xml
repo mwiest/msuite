@@ -55,9 +55,7 @@
     <string name="sync">Synchronisierung</string>
     <string name="folder_sync_configured">Synchronisierung mit Ordner:</string>
     <string name="folder_pick">Ordner wählen</string>
-    <string name="folder_pick_title">Sync-Ordner wählen</string>
     <string name="folder_pick_hint">Wähle den Ordner, den dein Sync-Tool nutzt (z.B. Syncthing, Nextcloud, Dropbox). Du kannst zuerst einen eigenen Ordner wie „msuite-todo“ erstellen oder einen vorhandenen wählen. Deine Daten werden über diesen Ordner synchronisiert.</string>
-    <string name="folder_pick_continue">Weiter</string>
     <string name="folder_looks_empty">Der Ordner wirkt leer, obwohl dieses Gerät schon darüber synchronisiert hat. Vielleicht hat die App den Zugriff verloren oder die Sync-App blendet ihn aus. Nichts wird gelöscht oder neu gesendet, bis du es bestätigst.</string>
     <string name="relay_looks_empty">Das Relay wirkt leer, obwohl dieses Gerät schon darüber synchronisiert hat. Nichts wird gelöscht oder neu gesendet, bis du es bestätigst.</string>
     <string name="sync_confirm_empty">Ja, wirklich leer</string>
@@ -251,4 +249,7 @@
     <string name="onboarding_scan_summary">Auf dem Gerät: Einstellungen → Identität → Gerät hinzufügen</string>
     <string name="onboarding_restore_summary">Eine Sicherungsdatei und ihr Passwort</string>
     <string name="onboarding_words">Stattdessen den Wiederherstellungsschlüssel verwenden</string>
+    <string name="sync_details">Details</string>
+    <string name="sync_not_configured">Nicht eingerichtet</string>
+    <string name="sync_details_s3">%1$s · %2$s</string>
 </resources>

@@ -208,7 +208,7 @@ private fun SyncSummary.text(): String = when (this) {
     is SyncSummary.On -> stringResource(Res.string.sync_summary, stringResource(method.label()), state.text())
 }
 
-private fun SyncMethod.label() = when (this) {
+internal fun SyncMethod.label() = when (this) {
     SyncMethod.Folder -> Res.string.sync_backend_folder
     SyncMethod.Relay -> Res.string.sync_backend_relay
     SyncMethod.S3 -> Res.string.sync_backend_s3

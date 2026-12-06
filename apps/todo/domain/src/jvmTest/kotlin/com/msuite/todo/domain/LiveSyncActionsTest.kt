@@ -222,6 +222,30 @@ class LiveSyncActionsTest : StringSpec({
         }
     }
 
+    "picking a folder chooses it and says so; a cancelled pick keeps the backend" {
+        val settings = TodoSettings(MapSettings())
+        var picked: String? = null
+        coroutineScope {
+            val live = LiveSyncActions(
+                replica = replica(),
+                identity = StoredIdentity(MemoryRootStore(randomSecret())),
+                settings = settings,
+                folderPick = object : FolderPick {
+                    override suspend fun pick() = picked
+                },
+                fileStoreFactory = { PlainFileStore(tempdir()) },
+                scope = this,
+            )
+            live.pickFolder() shouldBe false
+            live.backend.value shouldBe SyncBackend.None
+
+            picked = "content://folder"
+            live.pickFolder() shouldBe true
+            live.backend.value shouldBe SyncBackend.Folder("content://folder")
+            live.setBackend(SyncBackend.None)
+        }
+    }
+
     "only https relay URLs are allowed unless the debug build opts in" {
         isAllowedServerUrl("https://relay.example", allowInsecure = false) shouldBe true
         isAllowedServerUrl("http://127.0.0.1:8080", allowInsecure = false) shouldBe false
