@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slices 1 to 6 done and checked on a device (2026-12-05), slice 7 done (2026-12-06); slices 8 and 9 are open.** Started 2026-11-25.
+Status: **slices 1 to 6 done and checked on a device (2026-12-05), slices 7 and 8 done (2026-12-06); slice 9 is open.** Started 2026-11-25.
 
 ## Goal
 
@@ -108,11 +108,12 @@ Your tasks stay on your device. No account needed.
    devices" ("Marc · deine Geräte"; unnamed: "Shared by your linked devices"); the linking rows
    become **Add a device** and **Switch to another identity** under "Devices", the scan line "Scan
    the code of one of its devices". Text and icons only, so no test. After it landed: `4865513`.
-8. [ ] **Sync screen layout.** Each method gets a check mark on the right instead of a radio button
-   on the left; the chosen one becomes a raised card with an extra "Details" row and a chevron that
-   opens that method's settings on its own screen, with a one-line summary of its setting, or "Not
-   configured" in red. Test: the summary comes from a function in `apps/todo/domain`. After it
-   lands: `<commit>`.
+8. [x] **Sync screen layout.** Each method gets a check mark on the right instead of a radio button
+   on the left; the active one is a raised card with a "Details" row (the folder's path, the
+   relay's host, or bucket and host, or "Not configured" in red) and a chevron that opens that
+   method's own screen. Tapping a method with remembered settings switches to it, one without opens
+   its screen, so the check mark always shows the method that syncs. Test: `syncDetails()` in
+   `apps/todo/domain`. After it landed: `6d7b885`.
 9. [ ] **Backup card.** The dismissible card in the task list from the decisions above, shown once
    tasks exist and neither backup nor sync does, and the hint on the Backup row. Decide first: when
    exactly it shows, and whether dismissing it is forever. Test: the show condition in
