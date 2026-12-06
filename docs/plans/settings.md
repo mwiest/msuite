@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slices 1 to 6 done and checked on a device (2026-12-05); slices 7 to 9 are open.** Started 2026-11-25.
+Status: **slices 1 to 6 done and checked on a device (2026-12-05), slice 7 done (2026-12-06); slices 8 and 9 are open.** Started 2026-11-25.
 
 ## Goal
 
@@ -104,12 +104,10 @@ Your tasks stay on your device. No account needed.
    or restoring before any local data exists. Tests for the start-up decision (no root →
    onboarding). After it landed: `593c0bc` (start-up decision), `af68a8b` (create),
    `6a4aef6` (link and restore).
-7. [ ] **Identity texts and labels.** The Identity row's icon on the main list; shorter lines for
-   that row ("verknüpfte Geräte teilen deine Aufgaben") and for Link to another identity ("Einen
-   Code scannen, um Aufgaben mit den Geräten dieser Identität zu teilen"), English likewise;
-   clearer labels for the two linking rows (candidates: "Add a device" for showing the code,
-   "Switch to another identity" for scanning one, which names the consequence). Text and icons
-   only, so no test. After it lands: `<commit>`.
+7. [x] **Identity texts and labels.** The Identity row gets a badge icon and the line "Marc · your
+   devices" ("Marc · deine Geräte"; unnamed: "Shared by your linked devices"); the linking rows
+   become **Add a device** and **Switch to another identity** under "Devices", the scan line "Scan
+   the code of one of its devices". Text and icons only, so no test. After it landed: `4865513`.
 8. [ ] **Sync screen layout.** Each method gets a check mark on the right instead of a radio button
    on the left; the chosen one becomes a raised card with an extra "Details" row and a chevron that
    opens that method's settings on its own screen, with a one-line summary of its setting, or "Not
