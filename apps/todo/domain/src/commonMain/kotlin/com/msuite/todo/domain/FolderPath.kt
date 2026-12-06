@@ -1,10 +1,14 @@
 package com.msuite.todo.domain
 
-/** A storage-access tree URI's folder (`…/tree/primary%3ASync%2Ftodo` → `Sync/todo`); anything else as it is. */
+/**
+ * A storage-access URI's folder (`…/tree/primary%3ASync%2Ftodo` → `Sync/todo`), the document's
+ * when the URI names one inside its tree; anything else as it is.
+ */
 fun folderPath(uri: String): String {
-    val tree = uri.substringAfter("/tree/", missingDelimiterValue = "").substringBefore('/')
-    if (tree.isEmpty()) return uri
-    return percentDecode(tree).substringAfter(':')
+    val document = uri.substringAfter("/document/", missingDelimiterValue = "")
+    val id = document.ifEmpty { uri.substringAfter("/tree/", missingDelimiterValue = "").substringBefore('/') }
+    if (id.isEmpty()) return uri
+    return percentDecode(id).substringAfter(':')
 }
 
 private const val HEX = 16

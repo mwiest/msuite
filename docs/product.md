@@ -104,7 +104,9 @@ Partly built. Backup & restore writes the device's whole state and its identity 
 encrypted under a password (decision 0093), and brings both back on any device; a backend or anyone
 who finds it sees only opaque bytes and can only guess the password. Live sync runs through one backend at a
 time, chosen in Settings: a synced folder, where each device writes its edits 10 seconds after the
-last one as encrypted files into the picked folder and reads the others' every 10 seconds while
+last one as encrypted files into the folder (an `msuite` folder inside the one picked, created if
+missing, unless the picked one is named msuite or already holds msuite data; ToDo's files sit in
+`todo` within it) and reads the others' every 10 seconds while
 the app is open, or a self-hosted relay, where each device stores the same encrypted objects over
 HTTP and authenticates with a token derived from the root, or an S3-compatible bucket (Cloudflare
 R2, Backblaze B2, AWS, MinIO), where each device stores the same encrypted objects and signs its

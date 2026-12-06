@@ -4,12 +4,17 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.documentfile.provider.DocumentFile
+import com.msuite.core.sync.suiteFolderIn
 import com.msuite.todo.domain.FolderPick
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * SAF-backed [FolderPick]: uses the system folder picker to let the user choose a sync folder.
- * The folder structure is: `<picked>/{appId}/{groupId}/{name}` (handled by FolderPlug).
+ * The result is the suite folder: the picked one if it is that already, else `msuite/` inside it
+ * ([suiteFolderIn]). Below it: `{appId}/{groupId}/{name}` (handled by FolderPlug).
  *
  * Takes persistable URI permissions so the folder remains accessible across app restarts.
  * Verified for Dropbox (docs/testing.md, two-device check): grants persist across process death
@@ -45,6 +50,17 @@ class SafFolderPick(private val activity: ComponentActivity) : FolderPick {
         pendingPick?.complete(null)
         pendingPick = deferred
         openTree.launch(null)
-        return deferred.await()
+        val tree = deferred.await() ?: return null
+        return withContext(Dispatchers.IO) { suiteFolder(Uri.parse(tree)).toString() }
+    }
+
+    /** A document URI inside the picked tree, so the tree's permission covers it. */
+    private fun suiteFolder(tree: Uri): Uri {
+        val picked = DocumentFile.fromTreeUri(activity, tree) ?: return tree
+        val folders = picked.listFiles().filter { it.isDirectory }
+        val folder = suiteFolderIn(picked.name, folders.mapNotNull { it.name })?.let { inside ->
+            folders.firstOrNull { it.name == inside } ?: picked.createDirectory(inside)
+        }
+        return folder?.uri ?: tree
     }
 }

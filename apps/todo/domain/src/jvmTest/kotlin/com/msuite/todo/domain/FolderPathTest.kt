@@ -8,9 +8,9 @@ class FolderPathTest : StringSpec({
         folderPath("content://com.android.externalstorage.documents/tree/primary%3ASync%2Ftodo") shouldBe "Sync/todo"
     }
 
-    "a URI with a document part still shows the tree's path, decoded as UTF-8" {
-        folderPath("content://p/tree/primary%3AAufgaben%20f%C3%BCr%20mich/document/primary%3AAufgaben") shouldBe
-            "Aufgaben für mich"
+    "a folder inside the tree shows its own path, decoded as UTF-8" {
+        folderPath("content://p/tree/primary%3AAufgaben/document/primary%3AAufgaben%2Fm%C3%BCsuite") shouldBe
+            "Aufgaben/müsuite"
     }
 
     "anything that isn't a tree URI shows as it is" {

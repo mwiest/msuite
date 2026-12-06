@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slices 1 to 6 done and checked on a device (2026-12-05), slices 7 and 8 done (2026-12-06); slice 9 is open.** Started 2026-11-25.
+Status: **slices 1 to 6 done and checked on a device (2026-12-05), slices 7, 8 and 10 done (2026-12-06); slice 9 is open.** Started 2026-11-25.
 
 ## Goal
 

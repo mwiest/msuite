@@ -18,7 +18,7 @@ in `apps/todo`; the crypto primitives, the batch envelope and the object-key gra
 |---|---|---|---|
 | `core/model` | KMP (android, jvm) | Domain types, stable record IDs (UUID) and stable opaque field/op IDs, op definitions, the data-model version header (= 1), the identity `upcast` hook, the batch/snapshot encoder interface (kotlinx.serialization ProtoBuf, decision 0016) | `Hlc`, `DeviceId`, `FieldId`, `CoreFields`, `Stamp`, `Cell`, `PlugId`, `FractionalIndex`, `Batch`, `ProtoBatchEncoder`, `Value`, `ValueCodec`, `DATA_MODEL_VERSION` |
 | `core/storage` | KMP (android, jvm) | SQLDelight database (decision 0046): the generic `field_state` table (decision 0035), ingested and unreadable batch keys, per-plug watermarks and unconfirmed publishes, the device ID | `LocalStore` over all its tables (see Sync → Data and merge) |
-| `core/sync` | KMP (android, jvm) | HLC, LWW merge behind `merge()`, batch building and ingest, backend-plug interface (`put`/`list`/`get`), object keys, plug adapters | `HlcClock`, `merge()`, `ingest()`, `buildDelta()`, `Replica`, `BackendPlug`, `Backup`, `ObjectKey`/`ObjectKeyPrefix`/`groupId`, simulator Layer 1 |
+| `core/sync` | KMP (android, jvm) | HLC, LWW merge behind `merge()`, batch building and ingest, backend-plug interface (`put`/`list`/`get`), object keys, plug adapters | `HlcClock`, `merge()`, `ingest()`, `buildDelta()`, `Replica`, `BackendPlug`, `Backup`, `ObjectKey`/`ObjectKeyPrefix`/`groupId`, `suiteFolderIn()`, simulator Layer 1 |
 | `core/relay` | KMP (android, jvm) | The relay wire contract shared with `server/`, and the plug that talks to it (decision 0079) | `RelayApi` paths/headers/status codes, `relayToken`, `RelayPlug`/`RelayRefused` |
 | `core/s3` | KMP (android, jvm) | The S3-compatible object-storage plug (decisions 0084, 0087) | `SigV4` request signing (decision 0084), `S3Credentials`, `S3Config`, `S3Plug`/`S3Refused` (see Sync → S3) |
 | `core/sync-testing` | Kotlin/JVM library, used by tests only | The multi-device simulator harness (decision 0057) | `Cluster`, `SimDevice`, `NetStep`, `SimState` (`MemoryState`, `ReplicaState`), `SimStore` (`BatchStore`, `PlugStore`, `EnvelopePlugStore`) with `Fetch`, `MemoryPlug`, `assertPlugContract`, `TestClock` |
@@ -244,6 +244,14 @@ the rest. A name that doesn't parse as a key (a sync client's conflict copy, `na
 unreadable (decision 0069). The folder plug also adopts a twin of the namespace folder
 (`{groupId}_<n>`, `{groupId} (N)`, made when two devices create it at once): it moves the twin's
 files in, create-only, and deletes the twin.
+
+The folder or bucket prefix the user chooses is the root of the whole suite: each app writes its
+own `{appId}/` folder inside, so every app of a group can point at the same place. Picking a folder
+on Android (`SafFolderPick`) stores the suite folder: the picked folder when it is named `msuite` or
+already holds an app's folder (`todo`, `notes`, `contacts`, `calendar`, `common`), else an `msuite`
+folder inside it, reused or created (`suiteFolderIn()` in `core/sync`). That folder is a document
+URI inside the picked tree, so the tree's persisted permission covers it. An S3 prefix is optional
+and names the suite's folder in a bucket that holds other data too.
 
 | Plug | One batch is | Namespace is | Atomic publish | Create-only | `list` |
 |---|---|---|---|---|---|

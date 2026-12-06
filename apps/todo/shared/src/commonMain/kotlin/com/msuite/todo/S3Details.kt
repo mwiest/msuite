@@ -36,6 +36,7 @@ import com.msuite.todo.resources.s3_insecure
 import com.msuite.todo.resources.s3_invalid
 import com.msuite.todo.resources.s3_missing_secret
 import com.msuite.todo.resources.s3_prefix
+import com.msuite.todo.resources.s3_prefix_hint
 import com.msuite.todo.resources.s3_probe_unreachable
 import com.msuite.todo.resources.s3_region
 import com.msuite.todo.resources.s3_region_hint
@@ -105,7 +106,7 @@ internal fun S3Details(
     S3Field(endpoint, Res.string.s3_endpoint, Res.string.s3_endpoint_hint) { endpoint = it }
     S3Field(region, Res.string.s3_region, Res.string.s3_region_hint) { region = it }
     S3Field(bucket, Res.string.s3_bucket) { bucket = it }
-    S3Field(prefix, Res.string.s3_prefix) { prefix = it }
+    S3Field(prefix, Res.string.s3_prefix, Res.string.s3_prefix_hint) { prefix = it }
     S3Field(accessKey, Res.string.s3_access_key) { accessKey = it }
     if (secretState == S3Secret.Stored && !changingSecret) {
         StoredSecret(enabled = !busy) { changingSecret = true }
