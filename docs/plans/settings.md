@@ -1,6 +1,6 @@
 # Plan: Settings that a non-techie understands, then onboarding
 
-Status: **slices 1 to 6 done and checked on a device (2026-12-05), slices 7, 8 and 10 done (2026-12-06); slice 9 is open.** Started 2026-11-25.
+Status: **slices 1 to 6 done and checked on a device (2026-12-05), slices 7, 8 and 10 done (2026-12-06); slice 9 is open, slice 11 is to be discussed.** Started 2026-11-25.
 
 ## Goal
 
@@ -127,7 +127,24 @@ Your tasks stay on your device. No account needed.
    is named `msuite` or already holds app folders, so today's setups keep working. The folder
    screen shows the resulting path; the S3 prefix is optional, with a hint that it is one folder
    for all msuite apps in a bucket shared with other things. Test: the choice in `core/sync`.
-   After it landed: `2b7d842`.
+   After it landed: `2b7d842`, `5f9f15f` (an unusable folder says so; a shorter hint).
+11. [ ] **Sharing identity and sync settings between the apps. To be discussed, nothing decided.**
+   Two kinds of data: what a new app needs to start (the identity's key, its sync settings) and
+   what changes later (the name, later device names, a changed backend). Decision 0001 (import from
+   a sibling after the user confirms; no hub, no shared store) may be revisited. Options:
+   - **Import from a sibling with the user's OK** (0001): an explicit Intent, a consent screen, the
+     link code returned. Seen in Nextcloud's single sign-on and OpenKeychain. Open: whether the
+     folder's SAF grant can be passed along; Android 11 package visibility (`<queries>`).
+   - **Content provider behind a `signature` permission:** live, but F-Droid signs each app with
+     its own key, so only with reproducible builds signed by us or our own repo.
+   - **Android account (AccountManager):** the identity as a system account ("msuite: Marc"),
+     shown to named siblings; needs certificate pinning against look-alike packages, and stores
+     data less protected than our KeyStore-wrapped root.
+   - **Shared user ID:** deprecated and not addable to installed apps.
+   - **A hub app:** one source of truth, but every app must work alone (0001).
+   - **Through the backend, a `common` namespace** (see the roadmap): fits changing data and
+     reaches other devices too; can't bootstrap the sync settings it depends on, and doesn't share
+     between apps on one device without sync.
 
 Taken over from `v1-todo.md` → Open items (removed there): the design screen, Sync into Backup &
 Recovery, the recovery key into it, "Connected devices" (now Identity), About on its own screen,
@@ -135,7 +152,7 @@ the identity's name. The adaptive-colors setting is slice 2.
 
 ## Open questions
 
-None open. Measured 2026-12-05: saving or restoring a backup (PBKDF2, 600 000 iterations, decision
+Slice 11: how the apps share the identity and sync settings. Measured 2026-12-05: saving or restoring a backup (PBKDF2, 600 000 iterations, decision
 0093) takes about 3 s on a Motorola phone, against 8 to 10 s on a struggling emulator and about
 0.75 s on the laptop's JVM.
 
