@@ -92,8 +92,8 @@
     <string name="sync_never_synced">Never synced</string>
     <string name="sync_now">Sync now</string>
     <string name="link_show">Show code</string>
-    <string name="link_show_hint">On the other device, open Settings → Identity → Link to another identity and scan this code.</string>
-    <string name="link_join_hint">Scan the code that a device of the other identity shows under Settings → Identity → Link a device.</string>
+    <string name="link_show_hint">On the other device, open Settings → Identity → Switch to another identity and scan this code.</string>
+    <string name="link_join_hint">Scan the code that a device of the other identity shows under Settings → Identity → Add a device.</string>
     <string name="link_scan">Scan a code</string>
     <string name="link_scan_prompt">Point the camera at the other device's code.</string>
     <string name="link_confirm_title">Link to this identity?</string>
@@ -166,7 +166,7 @@
     <string name="settings_group_data">Identity &amp; data</string>
     <string name="settings_group_app">App</string>
     <string name="identity">Identity</string>
-    <string name="identity_summary">Linked devices share your tasks</string>
+    <string name="identity_summary">Shared by your linked devices</string>
     <string name="sync_summary_off">Off, only this device</string>
     <string name="sync_summary">%1$s · %2$s</string>
     <string name="sync_state_attention">needs attention</string>
@@ -224,18 +224,18 @@
         <item quantity="other">Last backup %1$d days ago</item>
     </plurals>
     <string name="link_confirm_title_named">Link to %1$s?</string>
-    <string name="identity_summary_named">%1$s · linked devices share your tasks</string>
+    <string name="identity_summary_named">%1$s · your devices</string>
     <string name="identity_name">Name</string>
     <string name="identity_unnamed">Not named yet</string>
     <string name="identity_name_placeholder">e.g. Marc</string>
     <string name="identity_name_title">Name this identity</string>
     <string name="identity_name_hint">Every linked device shows this name.</string>
-    <string name="identity_devices">Link devices</string>
-    <string name="link_device">Link a device</string>
+    <string name="identity_devices">Devices</string>
+    <string name="link_device">Add a device</string>
     <string name="link_device_summary">Show a code for another device to scan</string>
     <string name="link_device_warning">The code holds this identity's key and its sync settings, a storage key included. Anyone who photographs it can read and change your tasks, so show it only to your own devices.</string>
-    <string name="link_to_identity">Link to another identity</string>
-    <string name="link_to_identity_summary">Scan a code to share tasks with that identity's devices</string>
+    <string name="link_to_identity">Switch to another identity</string>
+    <string name="link_to_identity_summary">Scan the code of one of its devices</string>
     <string name="identity_restore">Restore from a backup</string>
     <string name="identity_restore_header">Restore</string>
     <string name="identity_restore_summary">No other device at hand? Use a backup file and its password.</string>
@@ -248,7 +248,7 @@
     <string name="onboarding_have">I already have an identity</string>
     <string name="onboarding_have_text">Bring your tasks to this device from one you already use, or from a backup.</string>
     <string name="onboarding_scan">Scan the code of a linked device</string>
-    <string name="onboarding_scan_summary">On that device: Settings → Identity → Link a device</string>
+    <string name="onboarding_scan_summary">On that device: Settings → Identity → Add a device</string>
     <string name="onboarding_restore_summary">A backup file and its password</string>
     <string name="onboarding_words">Use the recovery key instead</string>
 </resources>

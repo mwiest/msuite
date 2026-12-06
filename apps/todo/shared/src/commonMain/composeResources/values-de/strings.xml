@@ -92,8 +92,8 @@
     <string name="sync_never_synced">Nie synchronisiert</string>
     <string name="sync_now">Jetzt synchronisieren</string>
     <string name="link_show">Code anzeigen</string>
-    <string name="link_show_hint">Öffne auf dem anderen Gerät Einstellungen → Identität → Mit einer anderen Identität verknüpfen und scanne diesen Code.</string>
-    <string name="link_join_hint">Scanne den Code, den ein Gerät der anderen Identität unter Einstellungen → Identität → Gerät verknüpfen zeigt.</string>
+    <string name="link_show_hint">Öffne auf dem anderen Gerät Einstellungen → Identität → Zu einer anderen Identität wechseln und scanne diesen Code.</string>
+    <string name="link_join_hint">Scanne den Code, den ein Gerät der anderen Identität unter Einstellungen → Identität → Gerät hinzufügen zeigt.</string>
     <string name="link_switch_title">Dieses Relay verwenden?</string>
     <string name="link_switch_body">Dieses Gerät ist schon mit dieser Identität verknüpft. Der Code synchronisiert über %1$s; dieses Gerät synchronisiert dann auch darüber.</string>
     <string name="link_switch_confirm">Relay verwenden</string>
@@ -166,7 +166,7 @@
     <string name="settings_group_data">Identität &amp; Daten</string>
     <string name="settings_group_app">App</string>
     <string name="identity">Identität</string>
-    <string name="identity_summary">Verknüpfte Geräte teilen deine Aufgaben</string>
+    <string name="identity_summary">Von deinen verknüpften Geräten geteilt</string>
     <string name="sync_summary_off">Aus, nur dieses Gerät</string>
     <string name="sync_summary">%1$s · %2$s</string>
     <string name="sync_state_attention">bitte prüfen</string>
@@ -224,18 +224,18 @@
         <item quantity="other">Letzte Sicherung vor %1$d Tagen</item>
     </plurals>
     <string name="link_confirm_title_named">Mit %1$s verknüpfen?</string>
-    <string name="identity_summary_named">%1$s · verknüpfte Geräte teilen deine Aufgaben</string>
+    <string name="identity_summary_named">%1$s · deine Geräte</string>
     <string name="identity_name">Name</string>
     <string name="identity_unnamed">Noch kein Name</string>
     <string name="identity_name_placeholder">z. B. Marc</string>
     <string name="identity_name_title">Identität benennen</string>
     <string name="identity_name_hint">Jedes verknüpfte Gerät zeigt diesen Namen.</string>
-    <string name="identity_devices">Geräte verknüpfen</string>
-    <string name="link_device">Gerät verknüpfen</string>
+    <string name="identity_devices">Geräte</string>
+    <string name="link_device">Gerät hinzufügen</string>
     <string name="link_device_summary">Einen Code anzeigen, den ein anderes Gerät scannt</string>
     <string name="link_device_warning">Der Code enthält den Schlüssel dieser Identität und ihre Synchronisierungseinstellungen, einen Speicherschlüssel eingeschlossen. Wer ihn fotografiert, kann deine Aufgaben lesen und ändern. Zeige ihn also nur deinen eigenen Geräten.</string>
-    <string name="link_to_identity">Mit einer anderen Identität verknüpfen</string>
-    <string name="link_to_identity_summary">Einen Code scannen, um Aufgaben mit den Geräten dieser Identität zu teilen</string>
+    <string name="link_to_identity">Zu einer anderen Identität wechseln</string>
+    <string name="link_to_identity_summary">Den Code eines ihrer Geräte scannen</string>
     <string name="identity_restore">Aus einer Sicherung wiederherstellen</string>
     <string name="identity_restore_header">Wiederherstellen</string>
     <string name="identity_restore_summary">Kein anderes Gerät zur Hand? Nutze eine Sicherungsdatei und ihr Passwort.</string>
@@ -248,7 +248,7 @@
     <string name="onboarding_have">Ich habe schon eine Identität</string>
     <string name="onboarding_have_text">Hol deine Aufgaben von einem Gerät, das du schon nutzt, oder aus einer Sicherung auf dieses Gerät.</string>
     <string name="onboarding_scan">Code eines verknüpften Geräts scannen</string>
-    <string name="onboarding_scan_summary">Auf dem Gerät: Einstellungen → Identität → Gerät verknüpfen</string>
+    <string name="onboarding_scan_summary">Auf dem Gerät: Einstellungen → Identität → Gerät hinzufügen</string>
     <string name="onboarding_restore_summary">Eine Sicherungsdatei und ihr Passwort</string>
     <string name="onboarding_words">Stattdessen den Wiederherstellungsschlüssel verwenden</string>
 </resources>

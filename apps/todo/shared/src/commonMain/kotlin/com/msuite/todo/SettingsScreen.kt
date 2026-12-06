@@ -42,9 +42,9 @@ import com.msuite.todo.resources.backup_summary_never
 import com.msuite.todo.resources.design
 import com.msuite.todo.resources.design_summary_wallpaper
 import com.msuite.todo.resources.ic_arrow_back
+import com.msuite.todo.resources.ic_badge
 import com.msuite.todo.resources.ic_chevron_right
 import com.msuite.todo.resources.ic_cloud
-import com.msuite.todo.resources.ic_fingerprint
 import com.msuite.todo.resources.ic_info
 import com.msuite.todo.resources.ic_palette
 import com.msuite.todo.resources.ic_shield
@@ -102,7 +102,7 @@ fun SettingsScreen(
     SettingsScaffold(stringResource(Res.string.settings), onBack) {
         GroupHeader(stringResource(Res.string.settings_group_data))
         SettingsRow(
-            Res.drawable.ic_fingerprint,
+            Res.drawable.ic_badge,
             stringResource(Res.string.identity),
             if (name.isEmpty()) {
                 stringResource(Res.string.identity_summary)

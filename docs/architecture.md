@@ -176,7 +176,7 @@ holds the commands and `todoStates()`; screens launch commands in their own scop
 moves the work off the UI thread (decision 0059). Navigation Compose routes: the tasks
 screen (lists as tabs, decision 0061; the task editor sheet, decision 0062; list menu, dialogs and
 drag to reorder, decision 0063) and the settings list (decision 0064), whose rows open the
-Identity (it opens Link a device and Link to another identity), Sync, Backup (save and restore, decision 0093; it opens Recovery), Design and About screens
+Identity (it opens Add a device and Switch to another identity), Sync, Backup (save and restore, decision 0093; it opens Recovery), Design and About screens
 (version from the shell); the Sync row's line comes from `syncSummary()` and the Backup row's from `backupSummary()` in `domain`. The open list and whether done tasks are collapsed are remembered in `TodoSettings` (decision 0065). Icons are
 Material vector drawables in the resources. Testable logic sits in `domain` (`TodoState.selected`,
 `TodoList.deletable`, `toPickerMillis`, `TodoSettings`); `shared` has no test target (decision

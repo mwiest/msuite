@@ -30,9 +30,9 @@ how many tasks go with it ("My Tasks" can't be deleted). The gear opens the sett
 line on its state (the sync line names the method and says when it last synced, that it has not
 synced yet, or that it needs attention; Design names the theme and whether the colors come from the wallpaper; About the version) and opens its
 own screen; the Identity line starts with the identity's name. Identity shows the name with an edit pen (tap to
-rename; at most 40 characters, and a rename reaches every linked device), then, under "Link devices", two rows: Link a
+rename; at most 40 characters, and a rename reaches every linked device), then, under "Devices", two rows: Add a
 device warns that the code holds the identity's key and sync settings and shows this device's QR
-code, with the name above it, only once asked; Link to another identity scans another device's code
+code, with the name above it, only once asked; Switch to another identity scans another device's code
 with the camera, asks "Link to *name*?" and says this device's tasks move into that identity and
 are shared (a link or switch that worked returns and says so in a snackbar). A last section, Restore,
 opens Backup & restore. Sync starts with a card for the active method: its name, the last sync (local date and time, on

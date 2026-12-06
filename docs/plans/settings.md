@@ -41,7 +41,7 @@ Main screen:
 ←  Settings
 
 IDENTITY & DATA
- [fingerprint] Identity            Marc · linked devices share your tasks
+ [badge]       Identity            Marc · your devices
  [cloud]       Sync                Dropbox folder · synced 5 min ago  (or: Off, only this device)
  [shield]      Backup & restore    Last backup 3 days ago  (or: No backup yet)
 
