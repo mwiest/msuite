@@ -178,7 +178,12 @@ Collected 2026-11-13 from the old `todo.md` and the S3 device check.
 - [x] Tasks: sync with a pull-down gesture
 - [x] Tasks: scroll to the top after adding a task
 - [x] Tasks: order done tasks by completion time, newest first (`451ba18`, decision 0088)
-- [ ] Tasks: a deleted list doesn't vanish; find out why and fix it (reported 2026-12-04)
+- [x] Tasks: a deleted list doesn't vanish; find out why and fix it (reported 2026-12-04). The
+  dialog's own scope was cancelled when it closed — after the write had committed, before
+  `Replica.write`'s change tick — so `todoStates()` never re-emitted and the screen kept its stale
+  list; a restart hid it (`7ad3f9d`). Checked 2026-12-14 on an emulator: the old build leaves the tab
+  up with the tombstone in `field_state`, this one creates and deletes live in 7 cycles. No test:
+  Compose lifecycle wiring, and `shared` has no UI test setup.
 - [x] Sync: a cell merged from elsewhere (another plug, a manual import) with an HLC at or below a
   plug's watermark never reaches that plug, e.g. on switching back from Dropbox to S3; rewind every
   other plug's watermark below the merged cells (decision 0089, `449b5ba`)
