@@ -78,6 +78,7 @@ import com.msuite.todo.resources.settings
 import com.msuite.todo.resources.show_done
 import com.msuite.todo.resources.starred_view
 import com.msuite.todo.resources.task_title
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -145,22 +146,27 @@ fun TasksScreen(app: TodoContainer, onSettings: () -> Unit) {
     val editing = state.lists.flatMap { state.tasks(it.id) }.firstOrNull { it.id.toString() == editingId }
     if (editing != null) TaskEditorSheet(editing, app, scope) { editingId = null }
 
-    listDialog?.let { ListDialogs(it, app, state, selected) { listDialog = null } }
+    listDialog?.let { ListDialogs(it, app, state, selected, scope) { listDialog = null } }
 }
 
+/**
+ * The create, rename or delete [dialog]. Its commands run in [scope], the screen's: closing the dialog
+ * disposes this composable, and a scope created here would be cancelled with it, dropping the write.
+ */
+@Suppress("LongParameterList") // The screen's own state; splitting it up would only move the parameters.
 @Composable
 private fun ListDialogs(
     dialog: ListDialog,
     app: TodoContainer,
     state: TodoState,
     selected: TodoList?,
+    scope: CoroutineScope,
     onClose: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     when (dialog) {
         ListDialog.Create -> ListNameDialog("", onDismiss = onClose, onSave = { name ->
-            onClose()
             scope.launch { app.settings.setLastList(app.lists.create(name)) }
+            onClose()
         })
 
         else -> ListDialogHost(dialog, selected, selected?.let { state.tasks(it.id).size } ?: 0, run = { command ->

@@ -72,7 +72,7 @@ fun ListMenu(list: TodoList, index: Int, count: Int, onDialog: (ListDialog) -> U
 
 /**
  * Shows the rename or delete [dialog] for the [selected] list, which has [taskCount] tasks. [run]
- * performs a list command off the composition, e.g. in the screen's scope.
+ * performs a list command in a scope that outlives the dialog, so closing it can't cancel the write.
  */
 @Composable
 fun ListDialogHost(
@@ -86,13 +86,13 @@ fun ListDialogHost(
         selected == null -> LaunchedEffect(Unit) { onClose() }
 
         dialog == ListDialog.Rename -> ListNameDialog(selected.title, onDismiss = onClose, onSave = { name ->
-            onClose()
             run { rename(selected.id, name) }
+            onClose()
         })
 
         selected.deletable -> DeleteListDialog(selected, taskCount, onDismiss = onClose, onDelete = {
-            onClose()
             run { delete(selected.id) }
+            onClose()
         })
 
         else -> LaunchedEffect(Unit) { onClose() }
