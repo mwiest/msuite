@@ -62,8 +62,13 @@ class Replica private constructor(
         if (values.isEmpty()) return emptyList()
         return serialized {
             val stamp = Stamp(clock.now(), deviceId)
-            values.map { (key, value) -> Cell(key, value, stamp) }.also(store::write)
-        }.also { ticks.update { it + 1 } }
+            val cells = values.map { (key, value) -> Cell(key, value, stamp) }
+            store.write(cells)
+            // Ticked inside the lock: a caller cancelled on its way out must not store cells that
+            // no change tick announces, leaving every collector of `changes` on a stale view.
+            ticks.update { it + 1 }
+            cells
+        }
     }
 
     /** Merges [batch], fetched from [plug] under [batchKey]; a key ingested before is skipped. */

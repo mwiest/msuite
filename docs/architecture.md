@@ -118,7 +118,8 @@ in the client.
   runs in one transaction, in the replica's coroutine context (default `Dispatchers.Default`, so
   the blocking driver stays off the UI thread, decision 0059). The app opens one replica per database and writes only through it;
   the mutex doesn't cover a second one. `changes`, a `StateFlow`, ticks after each committed write
-  or ingest that changed state; the UI re-reads on a tick (decision 0049).
+  or ingest that changed state, from inside that same locked transaction: a committed write is
+  never stored without its tick, and the UI re-reads on it (decision 0049).
 - Deletes are an ordinary LWW `deleted` field (tombstone). Clearing a field writes its cell with
   an empty value, which decodes as absent (decision 0056). Malformed value bytes also decode as
   absent, so a bad cell can't crash a reader.
